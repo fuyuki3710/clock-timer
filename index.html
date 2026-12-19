@@ -224,7 +224,7 @@
     display: flex; align-items: center; gap: 12px;
   }
   #top button { background: none; min-height: 32px; padding: 0 8px; font-size: 0.85rem; color: var(--muted); }
-  #tglBtn { display: flex; align-items: center; gap: 10px; }
+  #tglBtn, #clockTglBtn { display: flex; align-items: center; gap: 10px; }
   .sw { position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--fill-btn); transition: background 0.15s; }
   .sw::after {
     content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
@@ -234,18 +234,33 @@
   #tglBtn[aria-checked="true"] .sw::after { transform: translateX(18px); }
   @media (prefers-reduced-motion: reduce) { .sw, .sw::after { transition: none; } }
 
-  /* Full-screen blackout: literal black, with no visible UI. */
+  /* Blackout: keep only the current clock visible on a true-black background. */
   #blackoutBtn {
     position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 14px);
     left: max(24px, env(safe-area-inset-left, 0px));
     min-height: 32px; padding: 0 10px; background: none;
     color: var(--muted); font-size: 0.85rem;
   }
-  #blackoutScreen {
-    position: fixed; inset: 0; z-index: 1000;
-    background: #000000; touch-action: manipulation;
+  body.blackout {
+    background: #000000 !important;
+    color: #ffffff !important;
   }
-  #blackoutScreen[hidden] { display: none !important; }
+  body.blackout #top,
+  body.blackout #blackoutBtn,
+  body.blackout #timerSec,
+  body.blackout #layer,
+  body.blackout #keepAwake {
+    display: none !important;
+  }
+  body.blackout #clockSec {
+    display: flex !important;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #000000 !important;
+  }
+  body.blackout #clockDigits {
+    color: #ffffff !important;
+  }
 
   /* Overlay layer for the version history (does not push the layout). */
   #layer {
@@ -310,8 +325,9 @@
 <button id="blackoutBtn" type="button" aria-label="画面を暗転">暗転</button>
 
 <div id="top">
+  <button id="clockTglBtn" type="button" role="switch" aria-checked="true"><span>時計</span><span class="sw" aria-hidden="true"></span></button>
   <button id="tglBtn" type="button" role="switch" aria-checked="true"><span>タイマー</span><span class="sw" aria-hidden="true"></span></button>
-  <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 1.9.0</button>
+  <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.0.1</button>
 </div>
 
 <section class="clock" id="clockSec" aria-label="現在時刻">
@@ -342,14 +358,13 @@
   <button id="lapExport" type="button" hidden>CSVを書き出す</button>
 </section>
 
-<div id="blackoutScreen" hidden aria-label="暗転中。画面をタップすると戻ります"></div>
-
 <video id="keepAwake" muted loop playsinline tabindex="-1" aria-hidden="true"></video>
 
 <div id="layer" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
+      <li><b>Ver. 2.0.1</b>時計表示切替スイッチの欠落による起動エラーを修正．暗転中も時計表示を維持するよう変更．</li>
       <li><b>Ver. 2.0.0</b>モード切替時の表示領域を固定．ラップに区間・累計時間を表示しCSV書き出しに対応．ラップ一覧はページ全体でスクロール可能．時計とタイマーを個別に表示切替可能．</li>
       <li><b>Ver. 1.9.0</b>スマートフォン向けの画面配置を最適化．カウントアップにラップ計測を追加．</li>
       <li><b>Ver. 1.8.0</b>秒数表示を小さくした．「暗転」ボタンで画面全体を完全な黒にでき，画面をタップすると元に戻る．</li>
@@ -719,17 +734,23 @@
     applyVisibility();
   });
 
-  // ---- True-black blackout ----
-  var blackoutScreen = $("blackoutScreen");
+  // ---- Clock-preserving blackout ----
   function enterBlackout() {
     if (!$("layer").hidden) closeLayer();
-    blackoutScreen.hidden = false;
+    document.body.classList.add("blackout");
   }
-  function leaveBlackout() { blackoutScreen.hidden = true; }
-  $("blackoutBtn").addEventListener("click", enterBlackout);
-  blackoutScreen.addEventListener("click", leaveBlackout);
+  function leaveBlackout() {
+    document.body.classList.remove("blackout");
+  }
+  $("blackoutBtn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    enterBlackout();
+  });
+  document.addEventListener("click", function () {
+    if (document.body.classList.contains("blackout")) leaveBlackout();
+  });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !blackoutScreen.hidden) leaveBlackout();
+    if (e.key === "Escape" && document.body.classList.contains("blackout")) leaveBlackout();
   });
 
   // ---- Version history overlay ----
