@@ -73,25 +73,40 @@
     gap: 3vh;
     padding-block: 2vh;
   }
-  .timer {
-    display: grid;
-    grid-template-rows: 44px minmax(190px, 1fr) 80px auto auto;
-    align-content: stretch;
-    justify-items: stretch;
-    gap: 0;
-    min-height: 380px;
-  }
-  .timer > .modes { grid-row: 1; align-self: center; }
-  .timer > .picker, .timer > .alarm, .timer > .digits {
-    grid-row: 2;
-    align-self: center;
-    justify-self: center;
-    width: 100%;
-  }
-  .timer > .controls { grid-row: 3; align-self: center; }
-  .timer > #lapList { grid-row: 4; align-self: start; }
-  .timer > #lapExport { grid-row: 5; align-self: start; }
+.timer {
+  display: grid;
+  grid-template-rows: 44px minmax(190px, 1fr) 80px;
+  align-content: stretch;
+  justify-items: stretch;
+  gap: 0;
+  min-height: 380px;
+}
 
+.timer > .modes {
+  grid-row: 1;
+  align-self: center;
+}
+
+.timer > .picker,
+.timer > .alarm,
+.timer > .digits {
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+}
+
+.timer > .controls {
+  grid-row: 3;
+  align-self: center;
+}
+
+/* ラップ一覧はタイマー領域の外に配置 */
+#lapArea {
+  flex: 0 0 auto;
+  width: 100%;
+  padding-bottom: 2vh;
+}
   /* Each character sits in a fixed-width cell so proportional digits never shift the layout.
      "case" lets San Francisco centre the colon vertically between the figures. */
   .digits {
@@ -230,9 +245,15 @@
     content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
     background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.15s;
   }
-  #tglBtn[aria-checked="true"] .sw { background: var(--switch-on); }
-  #tglBtn[aria-checked="true"] .sw::after { transform: translateX(18px); }
-  @media (prefers-reduced-motion: reduce) { .sw, .sw::after { transition: none; } }
+#tglBtn[aria-checked="true"] .sw,
+#clockTglBtn[aria-checked="true"] .sw {
+  background: var(--switch-on);
+}
+
+#tglBtn[aria-checked="true"] .sw::after,
+#clockTglBtn[aria-checked="true"] .sw::after {
+  transform: translateX(18px);
+}  @media (prefers-reduced-motion: reduce) { .sw, .sw::after { transition: none; } }
 
   /* Blackout: keep only the current clock visible on a true-black background. */
   #blackoutBtn {
@@ -307,7 +328,10 @@
     #startBtn, #resetBtn { min-width: 64px; min-height: 64px; }
     .controls.solo { gap: 12px; }
     .controls.solo #startBtn { min-width: 76px; }
-    .timer { min-height: 370px; grid-template-rows: 42px minmax(190px, 1fr) 76px auto auto; }
+    .timer {
+  min-height: 370px;
+  grid-template-rows: 42px minmax(190px, 1fr) 76px;
+}
     #lapList { padding-inline: 4px; }
     #lapList li { font-size: 0.8rem; }
     #layer { padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px)); }
@@ -327,8 +351,7 @@
 <div id="top">
   <button id="clockTglBtn" type="button" role="switch" aria-checked="true"><span>時計</span><span class="sw" aria-hidden="true"></span></button>
   <button id="tglBtn" type="button" role="switch" aria-checked="true"><span>タイマー</span><span class="sw" aria-hidden="true"></span></button>
-  <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.0.1</button>
-</div>
+<button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.1.0</button></div>
 
 <section class="clock" id="clockSec" aria-label="現在時刻">
   <div class="digits" id="clockDigits"></div>
@@ -354,16 +377,19 @@
     <button id="lapBtn" type="button" hidden>ラップ</button>
     <button id="startBtn" type="button">開始</button>
   </div>
-  <ol id="lapList" aria-label="ラップ記録"></ol>
-  <button id="lapExport" type="button" hidden>CSVを書き出す</button>
 </section>
 
+<div id="lapArea" hidden>
+  <ol id="lapList" aria-label="ラップ記録"></ol>
+  <button id="lapExport" type="button" hidden>CSVを書き出す</button>
+</div>
 <video id="keepAwake" muted loop playsinline tabindex="-1" aria-hidden="true"></video>
 
 <div id="layer" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
+      <li><b>Ver. 2.1.0</b>画面タップによる時計・タイマーの表示切替を追加．スイッチ表示を修正．ラップ一覧をタイマー領域から独立させた．</li>
       <li><b>Ver. 2.0.1</b>時計表示切替スイッチの欠落による起動エラーを修正．暗転中も時計表示を維持するよう変更．</li>
       <li><b>Ver. 2.0.0</b>モード切替時の表示領域を固定．ラップに区間・累計時間を表示しCSV書き出しに対応．ラップ一覧はページ全体でスクロール可能．時計とタイマーを個別に表示切替可能．</li>
       <li><b>Ver. 1.9.0</b>スマートフォン向けの画面配置を最適化．カウントアップにラップ計測を追加．</li>
@@ -642,24 +668,50 @@
     var sec = Math.floor(ms / 1000);
     return pad(Math.floor(sec / 3600)) + ":" + pad(Math.floor(sec % 3600 / 60)) + "." + pad(sec % 60);
   }
-  function renderLaps() {
-    var list = $("lapList");
-    list.textContent = "";
-    if (!laps.length) return;
-    var head = document.createElement("li");
-    head.className = "lap-head";
-    ["ラップ", "区間", "合計"].forEach(function (t) { var e=document.createElement("span"); e.textContent=t; head.appendChild(e); });
-    list.appendChild(head);
-    laps.forEach(function (lap, i) {
-      var row = document.createElement("li");
-      ["Lap " + (i + 1), formatLap(lap.total - lap.previous), formatLap(lap.total)].forEach(function (t) { var e=document.createElement("span"); e.textContent=t; row.appendChild(e); });
-      list.appendChild(row);
-    });
-    // Keep the newest lap visible without creating a nested scrolling region.
-    var exportButton = $("lapExport");
-    exportButton.hidden = false;
+function renderLaps() {
+  var list = $("lapList");
+  var area = $("lapArea");
+  var exportButton = $("lapExport");
+
+  list.textContent = "";
+
+  if (!laps.length) {
+    area.hidden = true;
+    exportButton.hidden = true;
+    return;
   }
-  function reset() { running = false; acc = 0; laps = []; lastLapMs = 0; renderLaps(); syncUI(); tick(); }
+
+  area.hidden = false;
+
+  var head = document.createElement("li");
+  head.className = "lap-head";
+
+  ["ラップ", "区間", "合計"].forEach(function (t) {
+    var e = document.createElement("span");
+    e.textContent = t;
+    head.appendChild(e);
+  });
+
+  list.appendChild(head);
+
+  laps.forEach(function (lap, i) {
+    var row = document.createElement("li");
+
+    [
+      "Lap " + (i + 1),
+      formatLap(lap.total - lap.previous),
+      formatLap(lap.total)
+    ].forEach(function (t) {
+      var e = document.createElement("span");
+      e.textContent = t;
+      row.appendChild(e);
+    });
+
+    list.appendChild(row);
+  });
+
+  exportButton.hidden = false;
+}  function reset() { running = false; acc = 0; laps = []; lastLapMs = 0; renderLaps(); syncUI(); tick(); }
   function setMode(m) { mode = m; reset(); }
 
   $("startBtn").addEventListener("click", function () {
