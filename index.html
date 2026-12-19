@@ -54,7 +54,10 @@
     font-weight: 400;
     display: flex;
     flex-direction: column;
-    padding-block: 32px;
+    --page-pad-top: 32px;
+    --page-pad-bottom: 32px;
+    padding-top: var(--page-pad-top);
+    padding-bottom: var(--page-pad-bottom);
     overflow-x: hidden;
     padding-left: max(24px, env(safe-area-inset-left, 0px));
     padding-right: max(24px, env(safe-area-inset-right, 0px));
@@ -65,7 +68,8 @@
   }
 
   section {
-    flex: 1 0 0;
+    /* 時計とタイマーはそれぞれ画面の半分を固定使用。ラップ一覧はこの領域に含めない。 */
+    flex: 0 0 calc((100dvh - var(--page-pad-top) - var(--page-pad-bottom)) / 2);
     min-height: 180px;
     display: flex;
     flex-direction: column;
@@ -120,6 +124,12 @@
     font-size: min(19vw, 25vh);
     line-height: 1;
     white-space: nowrap;
+  }
+  body.clockOnly .clock {
+    flex-basis: calc(100dvh - var(--page-pad-top) - var(--page-pad-bottom));
+  }
+  body.timerOnly .timer {
+    flex-basis: calc(100dvh - var(--page-pad-top) - var(--page-pad-bottom));
   }
   body.clockOnly .clock .digits { font-size: min(19vw, 40vh); }
   .digits .dg { display: inline-block; width: 0.6em; text-align: center; }
@@ -256,7 +266,7 @@
   transform: translateX(18px);
 }  @media (prefers-reduced-motion: reduce) { .sw, .sw::after { transition: none; } }
 
-  /* Blackout: keep only the current clock visible on a true-black background. */
+  /* Blackout: hide every visible interface element and leave a completely black screen. */
   #blackoutBtn {
     position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 14px);
     left: max(24px, env(safe-area-inset-left, 0px));
@@ -265,23 +275,10 @@
   }
   body.blackout {
     background: #000000 !important;
-    color: #ffffff !important;
+    color: #000000 !important;
   }
-  body.blackout #top,
-  body.blackout #blackoutBtn,
-  body.blackout #timerSec,
-  body.blackout #layer,
-  body.blackout #keepAwake {
-    display: none !important;
-  }
-  body.blackout #clockSec {
-    display: flex !important;
-    flex: 1 1 auto;
-    min-height: 0;
-    background: #000000 !important;
-  }
-  body.blackout #clockDigits {
-    color: #ffffff !important;
+  body.blackout > * {
+    visibility: hidden !important;
   }
 
   /* Overlay layer for the version history (does not push the layout). */
@@ -310,7 +307,7 @@
 
   /* Compact portrait-phone layout. Keep controls within thumb reach and prevent horizontal overflow. */
   @media (max-width: 600px) and (orientation: portrait) {
-    body { padding-top: max(54px, calc(env(safe-area-inset-top, 0px) + 48px)); padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+    body { --page-pad-top: max(54px, calc(env(safe-area-inset-top, 0px) + 48px)); --page-pad-bottom: max(16px, env(safe-area-inset-bottom, 0px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
     section { gap: clamp(10px, 2.2vh, 18px); padding-block: 1vh; }
     .clock .digits { font-size: min(17vw, 15vh); }
     .timer .digits { font-size: min(17vw, 15vh); }
@@ -352,7 +349,7 @@
 <div id="top">
   <button id="clockTglBtn" type="button" role="switch" aria-checked="true"><span>時計</span><span class="sw" aria-hidden="true"></span></button>
   <button id="tglBtn" type="button" role="switch" aria-checked="true"><span>タイマー</span><span class="sw" aria-hidden="true"></span></button>
-<button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.1.1</button></div>
+<button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.1.2</button></div>
 
 <section class="clock" id="clockSec" aria-label="現在時刻">
   <div class="digits" id="clockDigits"></div>
@@ -390,6 +387,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
+      <li><b>Ver. 2.1.2</b>時計・タイマーの表示領域を固定し，ラップ一覧をその直下に配置．暗転時は時計を含む全要素を非表示にして画面全体を黒くする．</li>
       <li><b>Ver. 2.1.1</b>動作中も画面タップで時計・タイマーを3段階切替できるよう修正．ラップ一覧をタイマーの下に分離し，ページ全体のスクロールに対応．</li>
       <li><b>Ver. 2.0.1</b>時計表示切替スイッチの欠落による起動エラーを修正．暗転中も時計表示を維持するよう変更．</li>
       <li><b>Ver. 2.0.0</b>モード切替時の表示領域を固定．ラップに区間・累計時間を表示しCSV書き出しに対応．ラップ一覧はページ全体でスクロール可能．時計とタイマーを個別に表示切替可能．</li>
@@ -771,6 +769,7 @@ function renderLaps() {
     $("clockSec").hidden = !showClock;
     $("timerSec").hidden = !showTimer;
     document.body.classList.toggle("clockOnly", showClock && !showTimer);
+    document.body.classList.toggle("timerOnly", !showClock && showTimer);
     $("clockTglBtn").setAttribute("aria-checked", showClock ? "true" : "false");
     $("tglBtn").setAttribute("aria-checked", showTimer ? "true" : "false");
     syncUI();
