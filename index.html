@@ -653,45 +653,7 @@
     }
   }
 
-  /* Wide iPad landscape: clock and timer become two balanced work areas. */
-  @media (min-width: 900px) and (orientation: landscape) {
-    body {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr) auto;
-      column-gap: clamp(18px, 2.4vw, 36px);
-      align-content: center;
-      align-items: stretch;
-      padding-top: max(88px, calc(env(safe-area-inset-top, 0px) + 78px));
-      padding-bottom: max(30px, env(safe-area-inset-bottom, 0px));
-      padding-left: max(42px, env(safe-area-inset-left, 0px));
-      padding-right: max(42px, env(safe-area-inset-right, 0px));
-    }
-    section {
-      width: 100%;
-      min-height: min(570px, calc(100dvh - 150px));
-      height: 100%;
-      margin: 0;
-      flex: initial;
-      justify-content: center;
-      gap: clamp(24px, 4vh, 54px);
-    }
-    .clock { grid-column: 1; grid-row: 1; }
-    .timer { grid-column: 2; grid-row: 1; }
-    #lapArea {
-      grid-column: 2;
-      grid-row: 2;
-      width: 100%;
-      padding: 12px 12px 24px;
-    }
-    .digits { font-size: min(8.2vw, 19vh); }
-    body.clockOnly .clock { grid-column: 1 / -1; }
-    body.clockOnly .clock .digits { font-size: min(14vw, 30vh); }
-    body.timerOnly .timer { grid-column: 1 / -1; }
-    body.timerOnly .timer .digits { font-size: min(14vw, 30vh); }
-    .picker { width: min(100%, 560px); }
-  }
-
+  /* iPadを横向きにしても、時計とタイマーは縦に並べる。 */
   @media (max-width: 600px) and (orientation: portrait) {
     body {
       padding-left: max(12px, env(safe-area-inset-left, 0px));
