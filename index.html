@@ -1,4 +1,180 @@
-<!doctype html><html><head><meta charset=utf8><meta name="theme-color" content="#000000"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icons/icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name="theme-color" content="#000000"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icons/icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+
+  /* Apple-style unified button system — Ver. 2.1.3 */
+  :root {
+    --apple-blue: #007aff;
+    --apple-blue-pressed: #0062cc;
+    --control-fill: rgba(120, 120, 128, 0.12);
+    --control-stroke: rgba(60, 60, 67, 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --apple-blue: #0a84ff;
+      --apple-blue-pressed: #409cff;
+      --control-fill: rgba(120, 120, 128, 0.24);
+      --control-stroke: rgba(255, 255, 255, 0.10);
+    }
+  }
+  :root[data-theme="dark"] {
+    --apple-blue: #0a84ff;
+    --apple-blue-pressed: #409cff;
+    --control-fill: rgba(120, 120, 128, 0.24);
+    --control-stroke: rgba(255, 255, 255, 0.10);
+  }
+
+  button {
+    appearance: none;
+    -webkit-appearance: none;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    border: 1px solid var(--control-stroke);
+    border-radius: 12px;
+    box-shadow: none;
+    transition: background-color 140ms ease, color 140ms ease,
+                border-color 140ms ease, transform 100ms ease, opacity 140ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.96);
+    filter: brightness(0.96);
+  }
+  button:focus-visible {
+    outline: 3px solid var(--apple-blue);
+    outline-offset: 3px;
+  }
+  button:disabled {
+    opacity: 0.35;
+    filter: none;
+  }
+
+  /* Mode selector: native segmented-control appearance. */
+  .modes {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--control-stroke);
+    border-radius: 11px;
+    background: var(--control-fill);
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .modes button {
+    min-height: 34px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .modes button[aria-pressed="true"] {
+    background: var(--bg);
+    color: var(--fg);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  }
+  @media (hover: hover) {
+    .modes button:hover:not([aria-pressed="true"]) { color: var(--fg); }
+  }
+
+  /* Main stopwatch controls. */
+  #startBtn, #resetBtn {
+    border: 1px solid transparent;
+    box-shadow: inset 0 0 0 4px var(--bg);
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+  #startBtn {
+    background: rgba(52, 199, 89, 0.16);
+    color: #248a3d;
+  }
+  #startBtn.running {
+    background: rgba(255, 149, 0, 0.16);
+    color: #c93400;
+  }
+  #resetBtn {
+    background: var(--control-fill);
+    color: var(--fg);
+  }
+  #lapBtn {
+    min-height: 44px;
+    min-width: 76px;
+    padding: 0 18px;
+    border: 1px solid var(--control-stroke);
+    border-radius: 12px;
+    background: var(--control-fill);
+    color: var(--fg);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .controls.solo #startBtn {
+    min-height: 40px;
+    height: 40px;
+    padding: 0 22px;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+
+  /* Header switches and blackout control. */
+  #top button, #blackoutBtn, #verBtn {
+    min-height: 36px;
+    border: 0;
+    border-radius: 9px;
+    padding: 0 9px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+  #top button:active, #blackoutBtn:active { background: var(--control-fill); }
+  #tglBtn, #clockTglBtn { gap: 8px; }
+  .sw {
+    width: 42px;
+    height: 26px;
+    flex: 0 0 42px;
+    border-radius: 999px;
+    background: rgba(120, 120, 128, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+  }
+  .sw::after {
+    width: 22px;
+    height: 22px;
+    top: 2px;
+    left: 2px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  }
+  #tglBtn[aria-checked="true"] .sw,
+  #clockTglBtn[aria-checked="true"] .sw { background: #34c759; }
+
+  /* Export and dialog buttons. */
+  #lapExport, #layer .close {
+    min-height: 42px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--control-fill);
+    color: var(--apple-blue);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  #layer .close { width: 100%; background: var(--bg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    button, .sw, .sw::after { transition: none; }
+  }
+  @media (max-width: 600px) and (orientation: portrait) {
+    .modes { width: 100%; }
+    .modes button { min-height: 36px; padding-inline: 4px; font-size: clamp(0.72rem, 3.2vw, 0.88rem); }
+    #top button, #blackoutBtn { min-height: 34px; padding-inline: 6px; font-size: 0.75rem; }
+    #lapBtn { min-height: 42px; }
+  }
+
+</style></head><body>
 <title>時計とタイマー</title>
 <meta name="claude:search" content="上段に現在時刻、下段にタイマーを大きく表示するシンプルな1画面アプリ。どちらも hh:mm.ss 形式。Appleの時計アプリのタイマーに倣った配色と円形ボタン。モードはカウントダウン、カウントアップ、アラームの3つで、アラーム時刻はiPadOS標準の時刻入力で選ぶ。0になったらそのまま超過時間をカウントアップする。タイマー部分は表示と非表示を切り替えられ、非表示なら時計だけを大きく表示する。使用中は画面が自動ロックされないようにする。音は鳴らさない。">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -349,7 +525,7 @@
 <div id="top">
   <button id="clockTglBtn" type="button" role="switch" aria-checked="true"><span>時計</span><span class="sw" aria-hidden="true"></span></button>
   <button id="tglBtn" type="button" role="switch" aria-checked="true"><span>タイマー</span><span class="sw" aria-hidden="true"></span></button>
-<button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.1.2</button></div>
+<button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.1.3</button></div>
 
 <section class="clock" id="clockSec" aria-label="現在時刻">
   <div class="digits" id="clockDigits"></div>
@@ -387,7 +563,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
-      <li><b>Ver. 2.1.2</b>時計・タイマーの表示領域を固定し，ラップ一覧をその直下に配置．暗転時は時計を含む全要素を非表示にして画面全体を黒くする．</li>
+      <li><b>Ver. 2.1.3</b>時計・タイマーの表示領域を固定し，ラップ一覧をその直下に配置．暗転時は時計を含む全要素を非表示にして画面全体を黒くする．</li>
       <li><b>Ver. 2.1.1</b>動作中も画面タップで時計・タイマーを3段階切替できるよう修正．ラップ一覧をタイマーの下に分離し，ページ全体のスクロールに対応．</li>
       <li><b>Ver. 2.0.1</b>時計表示切替スイッチの欠落による起動エラーを修正．暗転中も時計表示を維持するよう変更．</li>
       <li><b>Ver. 2.0.0</b>モード切替時の表示領域を固定．ラップに区間・累計時間を表示しCSV書き出しに対応．ラップ一覧はページ全体でスクロール可能．時計とタイマーを個別に表示切替可能．</li>

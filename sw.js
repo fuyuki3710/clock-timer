@@ -1,4 +1,4 @@
-const CACHE = "clock-timer-v2-1-2";
+const CACHE = "clock-timer-v2-1-3";
 
 const FILES = [
   "./",
@@ -9,7 +9,6 @@ const FILES = [
   "./icons/icon-180.png"
 ];
 
-// インストール
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
@@ -18,22 +17,18 @@ self.addEventListener("install", event => {
   );
 });
 
-// 有効化
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(key => key !== CACHE)
-            .map(key => caches.delete(key))
-        )
-      )
+      .then(keys => Promise.all(
+        keys
+          .filter(key => key !== CACHE)
+          .map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-// オフライン対応
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
@@ -46,18 +41,13 @@ self.addEventListener("fetch", event => {
           if (!response || !response.ok) return response;
 
           const copy = response.clone();
-
-          caches.open(CACHE).then(cache => {
-            cache.put(event.request, copy);
-          });
-
+          caches.open(CACHE).then(cache => cache.put(event.request, copy));
           return response;
         })
         .catch(() => {
           if (event.request.mode === "navigate") {
             return caches.match("./index.html");
           }
-
           return Response.error();
         });
     })
