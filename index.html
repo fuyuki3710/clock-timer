@@ -238,7 +238,7 @@
   <div id="barRight">
     <button id="clockTglBtn" type="button" aria-pressed="true">時計</button>
     <button id="tglBtn" type="button" aria-pressed="true">タイマー</button>
-    <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.2.2</button>
+    <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.2.3</button>
   </div>
 </div>
 
@@ -280,6 +280,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
+      <li><b>Ver. 2.2.3</b>新しい版が確実に反映されるよう，サービスワーカーを作り直し．起動時に最新のHTMLを優先して取得し，更新を検知したら（タイマーが動いていないときに）自動で読み込み直す．</li>
       <li><b>Ver. 2.2.2</b>文字を細く（数字はウェイト200）．時計とタイマーの数字を拡大．タイマーの表示とホイールを，下のボタンに関係なく領域の中央に配置．</li>
       <li><b>Ver. 2.2.1</b>時計とタイマーの数字の大きさを統一．時計・タイマーの表示切替をモード選択と同じボタンにして簡素化．アラームでは時間の列を「時」と表示．</li>
       <li><b>Ver. 2.2.0</b>画面の縦幅に合わせて時計・タイマーの大きさを自動調整．Liquid Glass風の装飾を廃止しフラットデザインに統一．アラームの時刻設定をカウントダウンと同じホイールに統一．キーボードショートカット（S・L・Space）を追加．</li>
@@ -512,6 +513,13 @@
   function elapsedMs() { return running ? acc + (Date.now() - startedAt) : acc; }
   function isPicking() { return !running && acc === 0 && mode !== "up"; }
 
+  // A new service worker has taken over: reload, but only while nothing would be lost.
+  var updatePending = false;
+  function maybeReload() {
+    if (updatePending && !running && acc === 0 && !laps.length && $("layer").hidden) location.reload();
+  }
+  window.clockTimerUpdate = function () { updatePending = true; maybeReload(); };
+
   function tick() {
     var d = new Date(), now = d.getTime();
     show(clockCells, pad(d.getHours()) + ":" + pad(d.getMinutes()) + "." + pad(d.getSeconds()));
@@ -566,6 +574,7 @@
     btn.textContent = running ? "停止" : (acc > 0 ? "再開" : (mode === "alarm" ? "セット" : "開始"));
     updateStartEnabled();
     if (picking) { picker.set(mode === "alarm" ? alarmSec : setSec); picker.layout(); }
+    maybeReload();
   }
 
   // ---- Actions ----
@@ -758,8 +767,18 @@
 
 <script>
 if ("serviceWorker" in navigator) {
+  // Only reload for an update, not for the very first install (when there was no controller yet).
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (hadController && window.clockTimerUpdate) window.clockTimerUpdate();
+  });
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js").catch(function (error) { console.warn("Service Worker registration failed", error); });
+    navigator.serviceWorker.register("./sw.js").then(function (reg) {
+      // Look for a new version whenever the app comes back to the foreground.
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") reg.update().catch(function () {});
+      });
+    }).catch(function (error) { console.warn("Service Worker registration failed", error); });
   });
 }
 </script>
