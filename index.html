@@ -54,7 +54,7 @@
     flex-direction: column;
     background: var(--bg);
     color: var(--fg);
-    font: 400 16px/1.4 var(--font);
+    font: 300 16px/1.4 var(--font);
     overflow-x: hidden;
     -webkit-user-select: none;
     user-select: none;
@@ -90,7 +90,8 @@
   /* ---- Stage ---- */
   #stage {
     --sh: calc(var(--stage) / 2);
-    --digit: min(calc((100vw - 48px) / 3.8), calc(var(--sh) * 0.45));   /* same size for clock and timer */
+    /* same size for clock and timer: as wide as the screen allows, or 60% of a section's height */
+    --digit: min(calc((100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 3.78), calc(var(--sh) * 0.6));
     flex: 0 0 auto; height: var(--stage);
     display: flex; flex-direction: column;
   }
@@ -100,7 +101,7 @@
   /* Digits: fixed-width cells so proportional figures never shift. Seconds are smaller. */
   .digits {
     display: flex; justify-content: center; align-items: baseline;
-    font-weight: 300;
+    font-weight: 200;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1, "case" 1;
     font-size: var(--digit);
@@ -116,24 +117,22 @@
   .timer {
     --gap: clamp(6px, calc(var(--sh) * 0.03), 16px);
     --mh: clamp(30px, calc(var(--sh) * 0.13), 44px);
-    --btn: clamp(44px, calc(var(--sh) * 0.2), 76px);
-    --area: calc(var(--sh) - var(--mh) - var(--btn) - var(--gap) * 2);
-    --row: clamp(14px, calc(var(--area) / 5), 54px);
-    display: grid;
-    grid-template-rows: var(--mh) var(--area) var(--btn);
-    row-gap: var(--gap);
+    --btn: clamp(44px, calc(var(--sh) * 0.17), 72px);
+    --edge: calc(var(--btn) + var(--gap));   /* room kept free at top and bottom, so the display sits at the section's centre */
+    --row: clamp(14px, calc((var(--sh) - var(--edge) * 2) / 5), 54px);
+    position: relative;
   }
 
-  .modes { grid-row: 1; display: flex; justify-content: center; align-items: stretch; gap: 4px; }
+  .modes { position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: var(--mh); display: flex; justify-content: center; align-items: stretch; gap: 4px; }
   .timer.running .modes { visibility: hidden; }
   .modes button {
     padding: 0 clamp(8px, 2vw, 18px);
     font-size: clamp(0.78rem, calc(var(--mh) * 0.38), 1rem);
     background: none; color: var(--muted); white-space: nowrap;
   }
-  .modes button[aria-pressed="true"] { background: var(--fill); color: var(--fg); font-weight: 600; }
+  .modes button[aria-pressed="true"] { background: var(--fill); color: var(--fg); font-weight: 500; }
 
-  .area { grid-row: 2; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .area { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 
   /* ---- One wheel picker for both countdown and alarm ---- */
   .picker {
@@ -150,7 +149,7 @@
     content: attr(data-unit);
     position: absolute; top: 50%; left: calc(50% + var(--row) * 0.55);
     transform: translateY(-50%);
-    font-size: clamp(11px, calc(var(--row) * 0.3), 16px); font-weight: 500; pointer-events: none;
+    font-size: clamp(11px, calc(var(--row) * 0.3), 16px); font-weight: 400; pointer-events: none;
   }
   .wheel {
     position: relative; height: calc(var(--row) * 5);
@@ -168,7 +167,7 @@
 
   /* ---- Buttons under the timer ---- */
   .controls {
-    grid-row: 3; align-self: center;
+    position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: var(--btn);
     width: min(560px, 100%); margin-inline: auto; padding-inline: 8px;
     display: flex; justify-content: space-between; align-items: center;
   }
@@ -177,7 +176,7 @@
     width: var(--btn); height: var(--btn); border-radius: 50%;
     font-size: clamp(0.8rem, calc(var(--btn) * 0.24), 1.05rem);
   }
-  #startBtn { background: var(--green-bg); color: var(--green); font-weight: 600; }
+  #startBtn { background: var(--green-bg); color: var(--green); font-weight: 400; }
   #startBtn.running { background: var(--orange-bg); color: var(--orange); }
   #lapBtn { width: var(--btn); height: var(--btn); border-radius: 50%; font-size: clamp(0.8rem, calc(var(--btn) * 0.24), 1.05rem); }
   /* While running only small pill buttons remain. */
@@ -209,13 +208,13 @@
     background: var(--sheet); border-radius: 14px; padding: 22px;
     -webkit-user-select: text; user-select: text;
   }
-  #layer h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 600; }
-  #layer h3 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+  #layer h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 500; }
+  #layer h3 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 500; color: var(--muted); }
   #layer ol { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
   #layer li { font-size: 0.92rem; line-height: 1.6; }
-  #layer li b { display: block; font-weight: 600; }
+  #layer li b { display: block; font-weight: 500; }
   #layer .keys { margin: 0 0 16px; font-size: 0.9rem; line-height: 1.7; }
-  #layer .keys kbd { font: inherit; font-weight: 600; display: inline-block; min-width: 3.2em; }
+  #layer .keys kbd { font: inherit; font-weight: 500; display: inline-block; min-width: 3.2em; }
   #layer .note { margin: 0 0 16px; font-size: 0.85rem; color: var(--muted); }
   #layer .close { width: 100%; min-height: 44px; font-size: 1rem; background: var(--bg); }
 
@@ -239,7 +238,7 @@
   <div id="barRight">
     <button id="clockTglBtn" type="button" aria-pressed="true">時計</button>
     <button id="tglBtn" type="button" aria-pressed="true">タイマー</button>
-    <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.2.1</button>
+    <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.2.2</button>
   </div>
 </div>
 
@@ -281,6 +280,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
+      <li><b>Ver. 2.2.2</b>文字を細く（数字はウェイト200）．時計とタイマーの数字を拡大．タイマーの表示とホイールを，下のボタンに関係なく領域の中央に配置．</li>
       <li><b>Ver. 2.2.1</b>時計とタイマーの数字の大きさを統一．時計・タイマーの表示切替をモード選択と同じボタンにして簡素化．アラームでは時間の列を「時」と表示．</li>
       <li><b>Ver. 2.2.0</b>画面の縦幅に合わせて時計・タイマーの大きさを自動調整．Liquid Glass風の装飾を廃止しフラットデザインに統一．アラームの時刻設定をカウントダウンと同じホイールに統一．キーボードショートカット（S・L・Space）を追加．</li>
       <li><b>Ver. 2.1.4</b>iPadOS風の立体的なレイアウトとLiquid Glass風の素材を追加．</li>
