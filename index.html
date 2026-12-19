@@ -44,8 +44,10 @@
   }
 
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  html { min-height: 100%; }
   body {
+    min-height: 100vh;
+    min-height: 100dvh;
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font);
@@ -53,6 +55,7 @@
     display: flex;
     flex-direction: column;
     padding-block: 32px;
+    overflow-x: hidden;
     padding-left: max(24px, env(safe-area-inset-left, 0px));
     padding-right: max(24px, env(safe-area-inset-right, 0px));
     -webkit-user-select: none;
@@ -62,14 +65,32 @@
   }
 
   section {
-    flex: 1 1 0;
-    min-height: 0;
+    flex: 1 0 0;
+    min-height: 180px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 3vh;
     padding-block: 2vh;
   }
+  .timer {
+    display: grid;
+    grid-template-rows: 44px minmax(190px, 1fr) 80px auto auto;
+    align-content: stretch;
+    justify-items: stretch;
+    gap: 0;
+    min-height: 380px;
+  }
+  .timer > .modes { grid-row: 1; align-self: center; }
+  .timer > .picker, .timer > .alarm, .timer > .digits {
+    grid-row: 2;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+  }
+  .timer > .controls { grid-row: 3; align-self: center; }
+  .timer > #lapList { grid-row: 4; align-self: start; }
+  .timer > #lapExport { grid-row: 5; align-self: start; }
 
   /* Each character sits in a fixed-width cell so proportional digits never shift the layout.
      "case" lets San Francisco centre the colon vertically between the figures. */
@@ -187,7 +208,9 @@
   .controls.solo #startBtn { width: auto; height: 34px; border-radius: 999px; padding: 0 20px; font-size: 0.85rem; }
   #lapBtn { min-height: 44px; min-width: 72px; padding: 0 16px; border-radius: 999px; color: var(--fg); background: var(--fill-btn); }
   #lapBtn[hidden] { display: none !important; }
-  #lapList { width: min(560px, 100%); max-height: min(22vh, 180px); overflow-y: auto; margin: 0 auto; padding: 0 8px; list-style: none; font-variant-numeric: tabular-nums; }
+  #lapList { width: min(560px, 100%); margin: 0 auto; padding: 0 8px; list-style: none; font-variant-numeric: tabular-nums; }
+  #lapExport { display: block; margin: 10px auto 0; min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--fill-btn); color: var(--fg); font-size: 0.85rem; }
+  #lapExport[hidden] { display: none !important; }
   #lapList:empty { display: none; }
   #lapList li { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 5px 4px; border-bottom: 1px solid var(--fill-btn); font-size: 0.85rem; color: var(--muted); }
   #lapList li span:nth-child(2), #lapList li span:nth-child(3) { text-align: right; color: var(--fg); }
@@ -269,7 +292,8 @@
     #startBtn, #resetBtn { min-width: 64px; min-height: 64px; }
     .controls.solo { gap: 12px; }
     .controls.solo #startBtn { min-width: 76px; }
-    #lapList { max-height: 18vh; padding-inline: 4px; }
+    .timer { min-height: 370px; grid-template-rows: 42px minmax(190px, 1fr) 76px auto auto; }
+    #lapList { padding-inline: 4px; }
     #lapList li { font-size: 0.8rem; }
     #layer { padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px)); }
     #layer .sheet { max-height: 88%; padding: 18px; }
@@ -290,7 +314,7 @@
   <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 1.9.0</button>
 </div>
 
-<section class="clock" aria-label="現在時刻">
+<section class="clock" id="clockSec" aria-label="現在時刻">
   <div class="digits" id="clockDigits"></div>
 </section>
 
@@ -315,6 +339,7 @@
     <button id="startBtn" type="button">開始</button>
   </div>
   <ol id="lapList" aria-label="ラップ記録"></ol>
+  <button id="lapExport" type="button" hidden>CSVを書き出す</button>
 </section>
 
 <div id="blackoutScreen" hidden aria-label="暗転中。画面をタップすると戻ります"></div>
@@ -325,6 +350,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
+      <li><b>Ver. 2.0.0</b>モード切替時の表示領域を固定．ラップに区間・累計時間を表示しCSV書き出しに対応．ラップ一覧はページ全体でスクロール可能．時計とタイマーを個別に表示切替可能．</li>
       <li><b>Ver. 1.9.0</b>スマートフォン向けの画面配置を最適化．カウントアップにラップ計測を追加．</li>
       <li><b>Ver. 1.8.0</b>秒数表示を小さくした．「暗転」ボタンで画面全体を完全な黒にでき，画面をタップすると元に戻る．</li>
       <li><b>Ver. 1.7.0</b>使用中は画面が自動ロックされないようにした（Wake Lockが使えない場合は動画で代替）．アラーム時刻はiPadOS標準の時刻入力に変更．タイマー部分の表示と非表示を切り替えられるようにした．</li>
@@ -498,10 +524,15 @@
   var alarmTarget = 0; // timestamp (ms) the alarm counts down to while running
   var running = false;
   var showTimer = true;
+  var showClock = true;
   var laps = [];
   var lastLapMs = 0;
 
-  try { showTimer = localStorage.getItem("clockTimer.showTimer") !== "0"; } catch (e) {}
+  try {
+    showTimer = localStorage.getItem("clockTimer.showTimer") !== "0";
+    showClock = localStorage.getItem("clockTimer.showClock") !== "0";
+  } catch (e) {}
+  if (!showTimer && !showClock) showClock = true;
 
   // Example alarm time: 10 minutes from now, on the minute.
   (function () {
@@ -521,7 +552,7 @@
 
   function tick() {
     var d = new Date(), now = d.getTime();
-    show(clockCells, pad(d.getHours()) + ":" + pad(d.getMinutes()) + "." + pad(d.getSeconds()));
+    if (showClock) show(clockCells, pad(d.getHours()) + ":" + pad(d.getMinutes()) + "." + pad(d.getSeconds()));
     if (!showTimer) return;
 
     var shown = 0, over = false;
@@ -581,6 +612,7 @@
     $("timerDigits").hidden = picking;
     $("resetBtn").hidden = running || acc === 0;
     $("lapBtn").hidden = !(mode === "up" && running);
+    $("lapExport").hidden = laps.length === 0;
     $("controls").classList.toggle("solo", running);
     $("controls").classList.toggle("one", !running && acc === 0);
     var btn = $("startBtn");
@@ -608,7 +640,9 @@
       ["Lap " + (i + 1), formatLap(lap.total - lap.previous), formatLap(lap.total)].forEach(function (t) { var e=document.createElement("span"); e.textContent=t; row.appendChild(e); });
       list.appendChild(row);
     });
-    list.scrollTop = list.scrollHeight;
+    // Keep the newest lap visible without creating a nested scrolling region.
+    var exportButton = $("lapExport");
+    exportButton.hidden = false;
   }
   function reset() { running = false; acc = 0; laps = []; lastLapMs = 0; renderLaps(); syncUI(); tick(); }
   function setMode(m) { mode = m; reset(); }
@@ -633,6 +667,23 @@
     lastLapMs = total;
     renderLaps();
   });
+  $("lapExport").addEventListener("click", function () {
+    if (!laps.length) return;
+    function csvCell(value) { return '"' + String(value).replace(/"/g, '""') + '"'; }
+    var rows = [["Lap", "区間時間", "累計時間", "区間ミリ秒", "累計ミリ秒"]];
+    laps.forEach(function (lap, i) {
+      rows.push(["Lap " + (i + 1), formatLap(lap.total - lap.previous), formatLap(lap.total), Math.round(lap.total - lap.previous), Math.round(lap.total)]);
+    });
+    var csv = "\uFEFF" + rows.map(function (row) { return row.map(csvCell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var d = new Date();
+    a.href = url;
+    a.download = "lap-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
   $("modeDown").addEventListener("click", function () { setMode("down"); });
   $("modeUp").addEventListener("click", function () { setMode("up"); });
   $("modeAlarm").addEventListener("click", function () { setMode("alarm"); });
@@ -640,17 +691,32 @@
     if (showTimer && !$("picker").hidden) placeWheels();
   });
 
-  // ---- Timer on/off ----
-  function applyTimerVisibility() {
+  // ---- Clock and timer visibility ----
+  function applyVisibility() {
+    $("clockSec").hidden = !showClock;
     $("timerSec").hidden = !showTimer;
-    document.body.classList.toggle("clockOnly", !showTimer);
+    document.body.classList.toggle("clockOnly", showClock && !showTimer);
+    $("clockTglBtn").setAttribute("aria-checked", showClock ? "true" : "false");
     $("tglBtn").setAttribute("aria-checked", showTimer ? "true" : "false");
     if (showTimer) { syncUI(); tick(); }
   }
   $("tglBtn").addEventListener("click", function () {
     showTimer = !showTimer;
-    try { localStorage.setItem("clockTimer.showTimer", showTimer ? "1" : "0"); } catch (e) {}
-    applyTimerVisibility();
+    if (!showTimer && !showClock) showClock = true;
+    try {
+      localStorage.setItem("clockTimer.showTimer", showTimer ? "1" : "0");
+      localStorage.setItem("clockTimer.showClock", showClock ? "1" : "0");
+    } catch (e) {}
+    applyVisibility();
+  });
+  $("clockTglBtn").addEventListener("click", function () {
+    showClock = !showClock;
+    if (!showClock && !showTimer) showTimer = true;
+    try {
+      localStorage.setItem("clockTimer.showClock", showClock ? "1" : "0");
+      localStorage.setItem("clockTimer.showTimer", showTimer ? "1" : "0");
+    } catch (e) {}
+    applyVisibility();
   });
 
   // ---- True-black blackout ----
@@ -711,7 +777,7 @@
   acquire();
   wakeLabel();
 
-  applyTimerVisibility();
+  applyVisibility();
   syncUI(); tick();
   setInterval(tick, 50);
 })();
