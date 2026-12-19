@@ -1,4 +1,4 @@
-const CACHE = "clock-timer-v2-1-3";
+const CACHE = "clock-timer-v2-2-0";
 
 const FILES = [
   "./",
@@ -17,6 +17,7 @@ self.addEventListener("install", event => {
   );
 });
 
+// Delete every cache except the current version, so old versions never stay behind.
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
@@ -33,7 +34,7 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    caches.match(event.request, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;
 
       return fetch(event.request)

@@ -1,730 +1,295 @@
-<!doctype html><html><head><meta charset=utf8><meta name="theme-color" content="#000000"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icons/icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
-
-  /* Apple-style unified button system — Ver. 2.1.3 */
-  :root {
-    --apple-blue: #007aff;
-    --apple-blue-pressed: #0062cc;
-    --control-fill: rgba(120, 120, 128, 0.12);
-    --control-stroke: rgba(60, 60, 67, 0.12);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --apple-blue: #0a84ff;
-      --apple-blue-pressed: #409cff;
-      --control-fill: rgba(120, 120, 128, 0.24);
-      --control-stroke: rgba(255, 255, 255, 0.10);
-    }
-  }
-  :root[data-theme="dark"] {
-    --apple-blue: #0a84ff;
-    --apple-blue-pressed: #409cff;
-    --control-fill: rgba(120, 120, 128, 0.24);
-    --control-stroke: rgba(255, 255, 255, 0.10);
-  }
-
-  button {
-    appearance: none;
-    -webkit-appearance: none;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    border: 1px solid var(--control-stroke);
-    border-radius: 12px;
-    box-shadow: none;
-    transition: background-color 140ms ease, color 140ms ease,
-                border-color 140ms ease, transform 100ms ease, opacity 140ms ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  button:active:not(:disabled) {
-    transform: scale(0.96);
-    filter: brightness(0.96);
-  }
-  button:focus-visible {
-    outline: 3px solid var(--apple-blue);
-    outline-offset: 3px;
-  }
-  button:disabled {
-    opacity: 0.35;
-    filter: none;
-  }
-
-  /* Mode selector: native segmented-control appearance. */
-  .modes {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border: 1px solid var(--control-stroke);
-    border-radius: 11px;
-    background: var(--control-fill);
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: auto;
-  }
-  .modes button {
-    min-height: 34px;
-    padding: 0 13px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--muted);
-    font-size: 0.9rem;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .modes button[aria-pressed="true"] {
-    background: var(--bg);
-    color: var(--fg);
-    font-weight: 600;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
-  }
-  @media (hover: hover) {
-    .modes button:hover:not([aria-pressed="true"]) { color: var(--fg); }
-  }
-
-  /* Main stopwatch controls. */
-  #startBtn, #resetBtn {
-    border: 1px solid transparent;
-    box-shadow: inset 0 0 0 4px var(--bg);
-    font-size: 0.98rem;
-    font-weight: 600;
-  }
-  #startBtn {
-    background: rgba(52, 199, 89, 0.16);
-    color: #248a3d;
-  }
-  #startBtn.running {
-    background: rgba(255, 149, 0, 0.16);
-    color: #c93400;
-  }
-  #resetBtn {
-    background: var(--control-fill);
-    color: var(--fg);
-  }
-  #lapBtn {
-    min-height: 44px;
-    min-width: 76px;
-    padding: 0 18px;
-    border: 1px solid var(--control-stroke);
-    border-radius: 12px;
-    background: var(--control-fill);
-    color: var(--fg);
-    font-size: 0.92rem;
-    font-weight: 500;
-  }
-  .controls.solo #startBtn {
-    min-height: 40px;
-    height: 40px;
-    padding: 0 22px;
-    border-radius: 12px;
-    box-shadow: none;
-  }
-
-  /* Header switches and blackout control. */
-  #top button, #blackoutBtn, #verBtn {
-    min-height: 36px;
-    border: 0;
-    border-radius: 9px;
-    padding: 0 9px;
-    background: transparent;
-    color: var(--muted);
-    font-size: 0.84rem;
-    font-weight: 500;
-  }
-  #top button:active, #blackoutBtn:active { background: var(--control-fill); }
-  #tglBtn, #clockTglBtn { gap: 8px; }
-  .sw {
-    width: 42px;
-    height: 26px;
-    flex: 0 0 42px;
-    border-radius: 999px;
-    background: rgba(120, 120, 128, 0.28);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
-  }
-  .sw::after {
-    width: 22px;
-    height: 22px;
-    top: 2px;
-    left: 2px;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
-  }
-  #tglBtn[aria-checked="true"] .sw,
-  #clockTglBtn[aria-checked="true"] .sw { background: #34c759; }
-
-  /* Export and dialog buttons. */
-  #lapExport, #layer .close {
-    min-height: 42px;
-    border: 0;
-    border-radius: 11px;
-    background: var(--control-fill);
-    color: var(--apple-blue);
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-  #layer .close { width: 100%; background: var(--bg); }
-
-  @media (prefers-reduced-motion: reduce) {
-    button, .sw, .sw::after { transition: none; }
-  }
-  @media (max-width: 600px) and (orientation: portrait) {
-    .modes { width: 100%; }
-    .modes button { min-height: 36px; padding-inline: 4px; font-size: clamp(0.72rem, 3.2vw, 0.88rem); }
-    #top button, #blackoutBtn { min-height: 34px; padding-inline: 6px; font-size: 0.75rem; }
-    #lapBtn { min-height: 42px; }
-  }
-
-</style></head><body>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>時計とタイマー</title>
-<meta name="claude:search" content="上段に現在時刻、下段にタイマーを大きく表示するシンプルな1画面アプリ。どちらも hh:mm.ss 形式。Appleの時計アプリのタイマーに倣った配色と円形ボタン。モードはカウントダウン、カウントアップ、アラームの3つで、アラーム時刻はiPadOS標準の時刻入力で選ぶ。0になったらそのまま超過時間をカウントアップする。タイマー部分は表示と非表示を切り替えられ、非表示なら時計だけを大きく表示する。使用中は画面が自動ロックされないようにする。音は鳴らさない。">
-<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
 <style>
-  /* Layout: full-screen split. Top = wall clock only. Bottom = timer (can be switched off: clock only).
-     Modelled on Apple's Clock app: light digits, round buttons (green = start, orange = stop, grey = reset),
-     iOS system colours. */
+  /* Ver. 2.2.0
+     Layout: the stage (clock + timer, always stacked top to bottom) is exactly one screen tall.
+     Every size below is derived from --sh (height of one section), so the layout follows the
+     screen height. Laps sit under the stage and scroll with the page.
+     Style: flat. White / black / grey; green and orange only for start / stop and overtime. */
   :root {
     --bg: #ffffff;
     --fg: #000000;
     --muted: rgba(60, 60, 67, 0.6);
-    --fill-picker: rgba(120, 120, 128, 0.12);
-    --fill-btn: rgba(120, 120, 128, 0.16);
+    --fill: rgba(120, 120, 128, 0.12);
     --sheet: #f2f2f7;
-    --green: #248a3d;
-    --green-bg: rgba(52, 199, 89, 0.2);
-    --orange: #c93400;
-    --orange-bg: rgba(255, 149, 0, 0.2);
-    --switch-on: #34c759;
     --scrim: rgba(0, 0, 0, 0.35);
-    --btn: clamp(64px, 8vh, 80px);
-    --row: clamp(40px, 4.8vh, 54px);
-    /* 第一代替: San Francisco */
+    --green: #248a3d;
+    --green-bg: rgba(52, 199, 89, 0.18);
+    --orange: #c93400;
+    --orange-bg: rgba(255, 149, 0, 0.18);
     --font: "Humanist Sign", -apple-system, "SF Pro Text", BlinkMacSystemFont, sans-serif;
+
+    --vh: 100vh;
+    --hd: 44px;
+    --pt: calc(env(safe-area-inset-top, 0px) + 4px);
+    --pb: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    --stage: calc(var(--vh) - var(--pt) - var(--hd) - var(--pb) - 1px);
+    color-scheme: light dark;
   }
+  @supports (height: 100dvh) { :root { --vh: 100dvh; } }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root {
       --bg: #000000; --fg: #ffffff; --muted: rgba(235, 235, 245, 0.6);
-      --fill-picker: rgba(120, 120, 128, 0.24); --fill-btn: rgba(255, 255, 255, 0.18); --sheet: #1c1c1e;
+      --fill: rgba(120, 120, 128, 0.24); --sheet: #1c1c1e; --scrim: rgba(0, 0, 0, 0.6);
       --green: #30d158; --green-bg: rgba(48, 209, 88, 0.22);
       --orange: #ff9f0a; --orange-bg: rgba(255, 159, 10, 0.22);
-      --switch-on: #30d158; --scrim: rgba(0, 0, 0, 0.6);
-      color-scheme: dark;
     }
-  }
-  :root[data-theme="dark"] {
-    --bg: #000000; --fg: #ffffff; --muted: rgba(235, 235, 245, 0.6);
-    --fill-picker: rgba(120, 120, 128, 0.24); --fill-btn: rgba(255, 255, 255, 0.18); --sheet: #1c1c1e;
-    --green: #30d158; --green-bg: rgba(48, 209, 88, 0.22);
-    --orange: #ff9f0a; --orange-bg: rgba(255, 159, 10, 0.22);
-    --switch-on: #30d158; --scrim: rgba(0, 0, 0, 0.6);
-    color-scheme: dark;
   }
 
   * { box-sizing: border-box; }
-  html { min-height: 100%; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
   body {
-    min-height: 100vh;
-    min-height: 100dvh;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: var(--font);
-    font-weight: 400;
+    margin: 0;
+    min-height: var(--vh);
+    padding: var(--pt) max(16px, env(safe-area-inset-right, 0px)) var(--pb) max(16px, env(safe-area-inset-left, 0px));
     display: flex;
     flex-direction: column;
-    --page-pad-top: 32px;
-    --page-pad-bottom: 32px;
-    padding-top: var(--page-pad-top);
-    padding-bottom: var(--page-pad-bottom);
+    background: var(--bg);
+    color: var(--fg);
+    font: 400 16px/1.4 var(--font);
     overflow-x: hidden;
-    padding-left: max(24px, env(safe-area-inset-left, 0px));
-    padding-right: max(24px, env(safe-area-inset-right, 0px));
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
 
-  section {
-    /* 時計とタイマーはそれぞれ画面の半分を固定使用。ラップ一覧はこの領域に含めない。 */
-    flex: 0 0 calc((100dvh - var(--page-pad-top) - var(--page-pad-bottom)) / 2);
-    min-height: 180px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3vh;
-    padding-block: 2vh;
+  button {
+    -webkit-appearance: none; appearance: none;
+    font: inherit; color: var(--fg);
+    background: var(--fill);
+    border: 0; border-radius: 10px; padding: 0;
+    cursor: pointer;
   }
-.timer {
-  display: grid;
-  grid-template-rows: 44px minmax(190px, 1fr) 80px;
-  align-content: stretch;
-  justify-items: stretch;
-  gap: 0;
-  min-height: 380px;
-}
+  button:active:not(:disabled) { opacity: 0.6; }
+  button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  button:disabled { opacity: 0.35; cursor: default; }
 
-.timer > .modes {
-  grid-row: 1;
-  align-self: center;
-}
+  /* ---- Top bar (fixed height, so showing or hiding parts never moves the stage) ---- */
+  #bar {
+    flex: 0 0 var(--hd); height: var(--hd);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  #bar button {
+    height: 36px; padding: 0 10px;
+    display: flex; align-items: center; gap: 8px;
+    background: none; color: var(--muted);
+    font-size: 0.85rem; white-space: nowrap;
+  }
+  #barRight { display: flex; align-items: center; gap: 2px; }
+  body.running #barRight { visibility: hidden; }
+  .sw { position: relative; flex: 0 0 40px; width: 40px; height: 24px; border-radius: 12px; background: var(--fill); }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); }
+  [aria-checked="true"] > .sw { background: var(--fg); }
+  [aria-checked="true"] > .sw::after { background: var(--bg); transform: translateX(16px); }
 
-.timer > .picker,
-.timer > .alarm,
-.timer > .digits {
-  grid-row: 2;
-  align-self: center;
-  justify-self: center;
-  width: 100%;
-}
+  /* ---- Stage ---- */
+  #stage {
+    --sh: calc(var(--stage) / 2);
+    flex: 0 0 auto; height: var(--stage);
+    display: flex; flex-direction: column;
+  }
+  body.single #stage { --sh: var(--stage); }
+  section { flex: 0 0 var(--sh); height: var(--sh); min-height: 0; }
 
-.timer > .controls {
-  grid-row: 3;
-  align-self: center;
-}
-
-/* ラップ一覧はタイマー領域の外に配置 */
-/* ラップ一覧はタイマーの下に置き、一覧の高さでタイマーを伸ばさない */
-#lapArea {
-  flex: 0 0 auto;
-  width: 100%;
-  padding-bottom: 2vh;
-}
-  /* Each character sits in a fixed-width cell so proportional digits never shift the layout.
-     "case" lets San Francisco centre the colon vertically between the figures. */
+  /* Digits: fixed-width cells so proportional figures never shift. Seconds are smaller. */
   .digits {
-    display: flex;
-    justify-content: center;
-    align-items: baseline;
+    display: flex; justify-content: center; align-items: baseline;
     font-weight: 300;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1, "case" 1;
-    font-size: min(19vw, 25vh);
-    line-height: 1;
-    white-space: nowrap;
+    line-height: 1; white-space: nowrap;
   }
-  body.clockOnly .clock {
-    flex-basis: calc(100dvh - var(--page-pad-top) - var(--page-pad-bottom));
-  }
-  body.timerOnly .timer {
-    flex-basis: calc(100dvh - var(--page-pad-top) - var(--page-pad-bottom));
-  }
-  body.clockOnly .clock .digits { font-size: min(19vw, 40vh); }
   .digits .dg { display: inline-block; width: 0.6em; text-align: center; }
   .digits .sep { display: inline-block; width: 0.3em; text-align: center; }
-  /* Seconds are deliberately subordinate to hours and minutes. */
-  .digits .dg:nth-child(7), .digits .dg:nth-child(8) {
-    font-size: 0.62em;
-    width: 0.6em;
-  }
-  .timer .digits.over { color: var(--orange); }
+  .digits .dg:nth-child(7), .digits .dg:nth-child(8) { font-size: 0.62em; }
+  .digits.over { color: var(--orange); }
 
-  button {
-    font: inherit;
-    color: var(--fg);
-    background: var(--fill-btn);
-    border: 0;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-  button:active { transform: scale(0.97); }
-  button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
-  button:disabled { opacity: 0.35; cursor: default; }
+  .clock { display: flex; align-items: center; justify-content: center; }
+  .clock .digits { font-size: min(calc((100vw - 48px) / 3.8), calc(var(--sh) * 0.62)); }
 
-  .modes { display: flex; justify-content: center; gap: 8px; }
-  .modes button {
-    min-height: 44px; font-size: 1rem; padding: 0 16px;
-    background: none; border-radius: 0; color: var(--muted);
-  }
-  .modes button[aria-pressed="true"] { color: var(--orange); font-weight: 600; }
-  @media (hover: hover) { .modes button:hover { color: var(--orange); } }
-
-  /* Countdown wheel: items sit on a cylinder, driven by pointer drag with inertia and a spring snap. */
-  .picker {
-    position: relative;
-    width: min(560px, 100%);
-    margin-inline: auto;
+  .timer {
+    --gap: clamp(6px, calc(var(--sh) * 0.03), 16px);
+    --mh: clamp(30px, calc(var(--sh) * 0.13), 44px);
+    --btn: clamp(44px, calc(var(--sh) * 0.2), 76px);
+    --area: calc(var(--sh) - var(--mh) - var(--btn) - var(--gap) * 2);
+    --row: clamp(14px, calc(var(--area) / 5), 54px);
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: var(--mh) var(--area) var(--btn);
+    row-gap: var(--gap);
+  }
+  .timer .digits { font-size: min(calc((100vw - 48px) / 3.8), calc(var(--area) * 0.78)); }
+
+  .modes { grid-row: 1; display: flex; justify-content: center; align-items: stretch; gap: 4px; }
+  .timer.running .modes { visibility: hidden; }
+  .modes button {
+    padding: 0 clamp(8px, 2vw, 18px);
+    font-size: clamp(0.78rem, calc(var(--mh) * 0.38), 1rem);
+    background: none; color: var(--muted); white-space: nowrap;
+  }
+  .modes button[aria-pressed="true"] { background: var(--fill); color: var(--fg); font-weight: 600; }
+
+  .area { grid-row: 2; min-height: 0; display: flex; align-items: center; justify-content: center; }
+
+  /* ---- One wheel picker for both countdown and alarm ---- */
+  .picker {
+    position: relative; width: min(560px, 100%);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .picker::before {
     content: ""; position: absolute; left: 0; right: 0;
     top: calc(var(--row) * 2); height: var(--row);
-    background: var(--fill-picker); border-radius: 10px;
+    background: var(--fill); border-radius: 10px;
   }
   .col { position: relative; z-index: 1; min-width: 0; }
   .col::after {
     content: attr(data-unit);
-    position: absolute; top: 50%; left: calc(50% + 30px);
+    position: absolute; top: 50%; left: calc(50% + var(--row) * 0.55);
     transform: translateY(-50%);
-    font-size: 0.95rem; font-weight: 500; color: var(--fg); pointer-events: none;
+    font-size: clamp(11px, calc(var(--row) * 0.3), 16px); font-weight: 500; pointer-events: none;
   }
   .wheel {
-    position: relative;
-    height: calc(var(--row) * 5);
-    overflow: hidden;
-    touch-action: none;
-    cursor: grab;
-    outline: none;
+    position: relative; height: calc(var(--row) * 5);
+    overflow: hidden; touch-action: none; cursor: grab; outline: none;
   }
-  .wheel:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; border-radius: 10px; }
+  .wheel:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; border-radius: 10px; }
   .wheel .item {
     position: absolute; left: 0; right: 0;
     top: calc(50% - var(--row) / 2);
-    height: var(--row); line-height: var(--row);
-    text-align: center;
-    font-size: clamp(1.5rem, 3.6vh, 2rem);
+    height: var(--row); line-height: var(--row); text-align: center;
+    font-size: clamp(16px, calc(var(--row) * 0.62), 34px);
     font-variant-numeric: tabular-nums;
-    color: var(--fg);
-    backface-visibility: hidden;
-    will-change: transform, opacity;
+    backface-visibility: hidden; will-change: transform, opacity;
   }
 
-  /* Alarm time: the system time input (iPadOS shows its own wheels). */
-  .alarm { display: flex; justify-content: center; }
-  .alarm input {
-    font-family: var(--font);
-    font-weight: 300;
-    font-size: clamp(2.2rem, 7vh, 3.4rem);
-    min-height: 72px;
-    padding: 0 32px;
-    text-align: center;
-    color: var(--fg);
-    background: var(--fill-picker);
-    border: 0;
-    border-radius: 14px;
-    -webkit-user-select: text;
-    user-select: text;
-  }
-
+  /* ---- Buttons under the timer ---- */
   .controls {
-    display: flex; justify-content: space-between; align-items: center;
+    grid-row: 3; align-self: center;
     width: min(560px, 100%); margin-inline: auto; padding-inline: 8px;
+    display: flex; justify-content: space-between; align-items: center;
   }
-  .controls.one, .controls.solo { justify-content: center; }
+  .controls.single { justify-content: center; }
   #startBtn, #resetBtn {
     width: var(--btn); height: var(--btn); border-radius: 50%;
-    font-size: 1.05rem; padding: 0;
+    font-size: clamp(0.8rem, calc(var(--btn) * 0.24), 1.05rem);
   }
-  #resetBtn { font-size: 0.95rem; }
-  #startBtn { background: var(--green-bg); color: var(--green); }
+  #startBtn { background: var(--green-bg); color: var(--green); font-weight: 600; }
   #startBtn.running { background: var(--orange-bg); color: var(--orange); }
-  .controls.solo #startBtn { width: auto; height: 34px; border-radius: 999px; padding: 0 20px; font-size: 0.85rem; }
-  #lapBtn { min-height: 44px; min-width: 72px; padding: 0 16px; border-radius: 999px; color: var(--fg); background: var(--fill-btn); }
-  #lapBtn[hidden] { display: none !important; }
-  #lapList { width: min(560px, 100%); margin: 0 auto; padding: 0 8px; list-style: none; font-variant-numeric: tabular-nums; }
-  #lapExport { display: block; margin: 10px auto 0; min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--fill-btn); color: var(--fg); font-size: 0.85rem; }
-  #lapExport[hidden] { display: none !important; }
-  #lapList:empty { display: none; }
-  #lapList li { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 5px 4px; border-bottom: 1px solid var(--fill-btn); font-size: 0.85rem; color: var(--muted); }
-  #lapList li span:nth-child(2), #lapList li span:nth-child(3) { text-align: right; color: var(--fg); }
-  #lapList .lap-head { font-size: 0.72rem; }
+  #lapBtn { width: var(--btn); height: var(--btn); border-radius: 50%; font-size: clamp(0.8rem, calc(var(--btn) * 0.24), 1.05rem); }
+  /* While running only small pill buttons remain. */
+  .controls.running #startBtn, .controls.running #lapBtn {
+    width: auto; height: clamp(32px, calc(var(--btn) * 0.55), 40px);
+    padding: 0 22px; border-radius: 999px; font-size: 0.9rem;
+  }
+  .controls.running { gap: 16px; }
+  .controls.running:not(.single) { justify-content: center; }
 
-  /* Top-right: timer on/off switch and version label. */
-  #top {
-    position: fixed; z-index: 5;
-    top: calc(env(safe-area-inset-top, 0px) + 14px);
-    right: max(24px, env(safe-area-inset-right, 0px));
-    display: flex; align-items: center; gap: 12px;
-  }
-  #top button { background: none; min-height: 32px; padding: 0 8px; font-size: 0.85rem; color: var(--muted); }
-  #tglBtn, #clockTglBtn { display: flex; align-items: center; gap: 10px; }
-  .sw { position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--fill-btn); transition: background 0.15s; }
-  .sw::after {
-    content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
-    background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform 0.15s;
-  }
-#tglBtn[aria-checked="true"] .sw,
-#clockTglBtn[aria-checked="true"] .sw {
-  background: var(--switch-on);
-}
+  /* ---- Laps (under the stage; the page scrolls, the stage does not stretch) ---- */
+  #lapArea { flex: 0 0 auto; width: min(100%, 560px); align-self: center; padding: 8px 0 24px; }
+  #lapList { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+  #lapList li { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 9px 4px; font-size: 0.95rem; }
+  #lapList li span:nth-child(2), #lapList li span:nth-child(3) { text-align: right; }
+  #lapList .lap-head { font-size: 0.75rem; color: var(--muted); }
+  #lapList li:not(.lap-head) span:first-child { color: var(--muted); }
+  #lapExport { display: block; margin: 12px auto 0; min-height: 42px; padding: 0 20px; font-size: 0.9rem; }
 
-#tglBtn[aria-checked="true"] .sw::after,
-#clockTglBtn[aria-checked="true"] .sw::after {
-  transform: translateX(18px);
-}  @media (prefers-reduced-motion: reduce) { .sw, .sw::after { transition: none; } }
-
-  /* Blackout: hide every visible interface element and leave a completely black screen. */
-  #blackoutBtn {
-    position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 14px);
-    left: max(24px, env(safe-area-inset-left, 0px));
-    min-height: 32px; padding: 0 10px; background: none;
-    color: var(--muted); font-size: 0.85rem;
-  }
-  body.blackout {
-    background: #000000 !important;
-    color: #000000 !important;
-  }
-  body.blackout > * {
-    visibility: hidden !important;
-  }
-
-  /* Overlay layer for the version history (does not push the layout). */
+  /* ---- Version dialog ---- */
   #layer {
     position: fixed; inset: 0; z-index: 20;
     display: flex; align-items: center; justify-content: center;
-    padding: 32px max(24px, env(safe-area-inset-left, 0px));
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
     background: var(--scrim);
   }
   #layer .sheet {
-    width: min(520px, 100%);
-    max-height: 80%;
-    overflow-y: auto;
-    background: var(--sheet);
-    border-radius: 14px;
-    padding: 24px;
-    -webkit-user-select: text;
-    user-select: text;
+    width: min(520px, 100%); max-height: 88%; overflow-y: auto;
+    background: var(--sheet); border-radius: 14px; padding: 22px;
+    -webkit-user-select: text; user-select: text;
   }
-  #layer h2 { margin: 0 0 16px; font-size: 1.1rem; font-weight: 600; }
-  #layer ol { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 14px; }
-  #layer li { font-size: 0.95rem; line-height: 1.6; }
+  #layer h2 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 600; }
+  #layer h3 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+  #layer ol { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
+  #layer li { font-size: 0.92rem; line-height: 1.6; }
   #layer li b { display: block; font-weight: 600; }
-  #layer .note { margin: 0 0 20px; font-size: 0.85rem; color: var(--muted); }
-  #layer .close { min-height: 44px; width: 100%; font-size: 1rem; background: var(--bg); }
+  #layer .keys { margin: 0 0 16px; font-size: 0.9rem; line-height: 1.7; }
+  #layer .keys kbd { font: inherit; font-weight: 600; display: inline-block; min-width: 3.2em; }
+  #layer .note { margin: 0 0 16px; font-size: 0.85rem; color: var(--muted); }
+  #layer .close { width: 100%; min-height: 44px; font-size: 1rem; background: var(--bg); }
 
-  /* Compact portrait-phone layout. Keep controls within thumb reach and prevent horizontal overflow. */
-  @media (max-width: 600px) and (orientation: portrait) {
-    body { --page-pad-top: max(54px, calc(env(safe-area-inset-top, 0px) + 48px)); --page-pad-bottom: max(16px, env(safe-area-inset-bottom, 0px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
-    section { gap: clamp(10px, 2.2vh, 18px); padding-block: 1vh; }
-    .clock .digits { font-size: min(17vw, 15vh); }
-    .timer .digits { font-size: min(17vw, 15vh); }
-    body.clockOnly .clock .digits { font-size: min(18vw, 23vh); }
-    #top { top: calc(env(safe-area-inset-top, 0px) + 8px); right: max(8px, env(safe-area-inset-right, 0px)); gap: 2px; }
-    #top button { min-height: 36px; padding-inline: 6px; font-size: 0.76rem; }
-    #blackoutBtn { top: calc(env(safe-area-inset-top, 0px) + 8px); left: max(8px, env(safe-area-inset-left, 0px)); min-height: 36px; padding-inline: 8px; font-size: 0.76rem; }
-    .modes { width: 100%; gap: 0; }
-    .modes button { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 0 2px; font-size: clamp(0.72rem, 3.2vw, 0.9rem); white-space: nowrap; }
-    .picker { width: 100%; max-width: 390px; }
-    :root { --row: clamp(38px, 6vh, 48px); --btn: 66px; }
-    .col::after { left: calc(50% + clamp(17px, 5vw, 25px)); font-size: 0.78rem; }
-    .wheel .item { font-size: clamp(1.35rem, 6vw, 1.7rem); }
-    .alarm input { width: 100%; max-width: 320px; min-height: 60px; padding-inline: 12px; font-size: clamp(1.8rem, 8vw, 2.5rem); }
-    .controls { width: 100%; padding-inline: 4px; }
-    #startBtn, #resetBtn { min-width: 64px; min-height: 64px; }
-    .controls.solo { gap: 12px; }
-    .controls.solo #startBtn { min-width: 76px; }
-.timer {
-  min-height: 370px;
-  grid-template-rows: 42px minmax(190px, 1fr) 76px;
-}
-    #lapList { padding-inline: 4px; }
-    #lapList li { font-size: 0.8rem; }
-    #layer { padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px)); }
-    #layer .sheet { max-height: 88%; padding: 18px; }
-  }
-  @media (max-width: 380px) and (orientation: portrait) {
-    .clock .digits, .timer .digits { font-size: min(16vw, 13vh); }
-    .modes button { font-size: 0.7rem; }
-  }
+  /* ---- Blackout: everything black, including the page background ---- */
+  html.blackout, html.blackout body { background: #000000 !important; }
+  html.blackout body > * { visibility: hidden !important; }
+  html.blackout body > #keepAwake { visibility: visible !important; }
 
   /* Silent 16px looping video, used to keep the screen awake where the Wake Lock API is unavailable. */
   #keepAwake { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 
-
-  /* iPadOS-inspired spatial layout and Liquid Glass-like materials — Ver. 2.1.4 */
-  :root {
-    --glass-bg: rgba(248, 248, 252, 0.68);
-    --glass-border: rgba(255, 255, 255, 0.72);
-    --glass-shadow: 0 12px 36px rgba(30, 40, 60, 0.08),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.72);
-    --glass-control: rgba(255, 255, 255, 0.48);
+  @media (max-width: 480px) {
+    #bar button { padding: 0 6px; gap: 5px; font-size: 0.78rem; }
+    .sw { flex-basis: 34px; width: 34px; height: 21px; border-radius: 11px; }
+    .sw::after { width: 17px; height: 17px; }
+    [aria-checked="true"] > .sw::after { transform: translateX(13px); }
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --glass-bg: rgba(38, 38, 42, 0.62);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.22),
-                      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      --glass-control: rgba(255, 255, 255, 0.10);
-    }
-  }
-  :root[data-theme="dark"] {
-    --glass-bg: rgba(38, 38, 42, 0.62);
-    --glass-border: rgba(255, 255, 255, 0.12);
-    --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.22),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    --glass-control: rgba(255, 255, 255, 0.10);
-  }
-
-  body {
-    background:
-      radial-gradient(ellipse at 18% 8%, rgba(90, 160, 255, 0.075), transparent 38%),
-      radial-gradient(ellipse at 88% 88%, rgba(160, 130, 255, 0.06), transparent 42%),
-      var(--bg);
-    padding-left: max(30px, env(safe-area-inset-left, 0px));
-    padding-right: max(30px, env(safe-area-inset-right, 0px));
-  }
-  section {
-    width: min(100%, 1160px);
-    align-self: center;
-    border: 1px solid var(--glass-border);
-    border-radius: 28px;
-    background: var(--glass-bg);
-    box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: saturate(180%) blur(28px);
-    backdrop-filter: saturate(180%) blur(28px);
-    padding: clamp(22px, 3.2vw, 48px);
-    margin-block: 10px;
-  }
-  #top {
-    top: calc(env(safe-area-inset-top, 0px) + 18px);
-    right: max(30px, env(safe-area-inset-right, 0px));
-    gap: 5px;
-    padding: 5px 8px;
-    border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background: var(--glass-bg);
-    box-shadow: 0 6px 24px rgba(0,0,0,.08);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    backdrop-filter: saturate(180%) blur(24px);
-  }
-  #blackoutBtn {
-    top: calc(env(safe-area-inset-top, 0px) + 18px);
-    left: max(30px, env(safe-area-inset-left, 0px));
-    min-height: 42px;
-    padding-inline: 16px;
-    border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background: var(--glass-bg);
-    box-shadow: 0 6px 24px rgba(0,0,0,.08);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    backdrop-filter: saturate(180%) blur(24px);
-  }
-  .modes {
-    padding: 5px;
-    gap: 3px;
-    border-radius: 15px;
-    background: var(--glass-control);
-    border: 1px solid var(--glass-border);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-  }
-  .modes button { min-height: 42px; border-radius: 11px; }
-  .modes button[aria-pressed="true"] {
-    background: rgba(255,255,255,.82);
-    color: var(--apple-blue);
-    box-shadow: 0 2px 8px rgba(0,0,0,.10), inset 0 0 0 1px rgba(0,0,0,.035);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .modes button[aria-pressed="true"] {
-      background: rgba(110,110,118,.36);
-      color: #64aaff;
-    }
-  }
-  :root[data-theme="dark"] .modes button[aria-pressed="true"] {
-    background: rgba(110,110,118,.36);
-    color: #64aaff;
-  }
-  .picker::before { border-radius: 14px; }
-  .alarm input {
-    background: var(--glass-control);
-    border: 1px solid var(--glass-border);
-    border-radius: 18px;
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-  }
-  #startBtn, #resetBtn {
-    box-shadow: 0 8px 22px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.45);
-    border: 1px solid var(--glass-border);
-  }
-  #lapBtn, #lapExport, #layer .close {
-    border: 1px solid var(--glass-border);
-    background: var(--glass-control);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-  }
-  #lapArea {
-    width: min(100%, 1160px);
-    align-self: center;
-    padding: 8px clamp(14px, 2vw, 28px) 28px;
-  }
-  #lapList { width: 100%; }
-  #lapList li { padding: 12px 10px; font-size: .92rem; }
-  #layer .sheet {
-    border: 1px solid var(--glass-border);
-    border-radius: 26px;
-    background: var(--glass-bg);
-    box-shadow: 0 24px 80px rgba(0,0,0,.2);
-    -webkit-backdrop-filter: saturate(180%) blur(32px);
-    backdrop-filter: saturate(180%) blur(32px);
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    section, #top, #blackoutBtn, .modes, .alarm input, #lapBtn, #lapExport, #layer .sheet {
-      background: var(--sheet);
-    }
-  }
-
-  /* iPadを横向きにしても、時計とタイマーは縦に並べる。 */
-  @media (max-width: 600px) and (orientation: portrait) {
-    body {
-      padding-left: max(12px, env(safe-area-inset-left, 0px));
-      padding-right: max(12px, env(safe-area-inset-right, 0px));
-    }
-    section {
-      width: 100%;
-      border-radius: 22px;
-      padding: 16px 12px;
-      margin-block: 7px;
-    }
-    #top {
-      right: max(8px, env(safe-area-inset-right, 0px));
-      padding: 3px 5px;
-    }
-    #blackoutBtn {
-      left: max(8px, env(safe-area-inset-left, 0px));
-      min-height: 36px;
-      padding-inline: 10px;
-    }
-    #lapArea { padding-inline: 4px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    section, button { transition: none !important; }
-  }
-
 </style>
+</head>
+<body>
 
-<button id="blackoutBtn" type="button" aria-label="画面を暗転">暗転</button>
+<div id="bar">
+  <button id="blackoutBtn" type="button" aria-label="画面を暗転">暗転</button>
+  <div id="barRight">
+    <button id="clockTglBtn" type="button" role="switch" aria-checked="true"><span>時計</span><span class="sw" aria-hidden="true"></span></button>
+    <button id="tglBtn" type="button" role="switch" aria-checked="true"><span>タイマー</span><span class="sw" aria-hidden="true"></span></button>
+    <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.2.0</button>
+  </div>
+</div>
 
-<div id="top">
-  <button id="clockTglBtn" type="button" role="switch" aria-checked="true"><span>時計</span><span class="sw" aria-hidden="true"></span></button>
-  <button id="tglBtn" type="button" role="switch" aria-checked="true"><span>タイマー</span><span class="sw" aria-hidden="true"></span></button>
-<button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.1.4</button></div>
+<div id="stage">
+  <section class="clock" id="clockSec" aria-label="現在時刻">
+    <div class="digits" id="clockDigits"></div>
+  </section>
 
-<section class="clock" id="clockSec" aria-label="現在時刻">
-  <div class="digits" id="clockDigits"></div>
-</section>
-
-<section class="timer" id="timerSec" aria-label="タイマー">
-  <div class="modes" id="modes" role="group" aria-label="モード">
-    <button id="modeDown" type="button" aria-pressed="true">カウントダウン</button>
-    <button id="modeUp" type="button" aria-pressed="false">カウントアップ</button>
-    <button id="modeAlarm" type="button" aria-pressed="false">アラーム</button>
-  </div>
-  <div class="picker" id="picker">
-    <div class="col" data-unit="時間"><div class="wheel" role="spinbutton" aria-label="時間"></div></div>
-    <div class="col" data-unit="分"><div class="wheel" role="spinbutton" aria-label="分"></div></div>
-    <div class="col" data-unit="秒"><div class="wheel" role="spinbutton" aria-label="秒"></div></div>
-  </div>
-  <div class="alarm" id="alarm" hidden>
-    <input id="alarmInput" type="time" step="1" value="12:00:00" aria-label="アラーム時刻">
-  </div>
-  <div class="digits" id="timerDigits" hidden></div>
-  <div class="controls one" id="controls">
-    <button id="resetBtn" type="button" hidden>リセット</button>
-    <button id="lapBtn" type="button" hidden>ラップ</button>
-    <button id="startBtn" type="button">開始</button>
-  </div>
-</section>
+  <section class="timer" id="timerSec" aria-label="タイマー">
+    <div class="modes" id="modes" role="group" aria-label="モード">
+      <button id="modeDown" type="button" aria-pressed="true">カウントダウン</button>
+      <button id="modeUp" type="button" aria-pressed="false">カウントアップ</button>
+      <button id="modeAlarm" type="button" aria-pressed="false">アラーム</button>
+    </div>
+    <div class="area">
+      <div class="picker" id="picker">
+        <div class="col" data-unit="時間"><div class="wheel" role="spinbutton" aria-label="時間"></div></div>
+        <div class="col" data-unit="分"><div class="wheel" role="spinbutton" aria-label="分"></div></div>
+        <div class="col" data-unit="秒"><div class="wheel" role="spinbutton" aria-label="秒"></div></div>
+      </div>
+      <div class="digits" id="timerDigits" hidden></div>
+    </div>
+    <div class="controls single" id="controls">
+      <button id="resetBtn" type="button" hidden>リセット</button>
+      <button id="lapBtn" type="button" hidden>ラップ</button>
+      <button id="startBtn" type="button">開始</button>
+    </div>
+  </section>
+</div>
 
 <div id="lapArea" hidden>
   <ol id="lapList" aria-label="ラップ記録"></ol>
   <button id="lapExport" type="button" hidden>CSVを書き出す</button>
 </div>
+
 <video id="keepAwake" muted loop playsinline tabindex="-1" aria-hidden="true"></video>
 
 <div id="layer" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
+      <li><b>Ver. 2.2.0</b>画面の縦幅に合わせて時計・タイマーの大きさを自動調整．Liquid Glass風の装飾を廃止しフラットデザインに統一．アラームの時刻設定をカウントダウンと同じホイールに統一．キーボードショートカット（S・L・Space）を追加．</li>
+      <li><b>Ver. 2.1.4</b>iPadOS風の立体的なレイアウトとLiquid Glass風の素材を追加．</li>
       <li><b>Ver. 2.1.3</b>時計・タイマーの表示領域を固定し，ラップ一覧をその直下に配置．暗転時は時計を含む全要素を非表示にして画面全体を黒くする．</li>
       <li><b>Ver. 2.1.1</b>動作中も画面タップで時計・タイマーを3段階切替できるよう修正．ラップ一覧をタイマーの下に分離し，ページ全体のスクロールに対応．</li>
       <li><b>Ver. 2.0.1</b>時計表示切替スイッチの欠落による起動エラーを修正．暗転中も時計表示を維持するよう変更．</li>
@@ -741,6 +306,8 @@
       <li><b>Ver. 1.1.0</b>動作中は設定を隠し，音を鳴らさないように変更．</li>
       <li><b>Ver. 1.0.0</b>現在時刻とタイマーを表示．</li>
     </ol>
+    <h3>キーボードショートカット</h3>
+    <p class="keys"><kbd>S</kbd>タイマーの開始・停止<br><kbd>L</kbd>ラップ記録（カウントアップ中）<br><kbd>Space</kbd>表示の切替（時計のみ → タイマーのみ → 両方）</p>
     <p class="note" id="wakeStatus">画面の自動ロック防止：確認中</p>
     <button class="close" id="layerClose" type="button">閉じる</button>
   </div>
@@ -748,14 +315,15 @@
 
 <script>
 (function () {
+  "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var pad = function (n) { return (n < 10 ? "0" : "") + n; };
   var mod = function (n, c) { return ((n % c) + c) % c; };
   function fmt(total) {
     total = Math.max(0, Math.min(99 * 3600 + 59 * 60 + 59, total));
-    var h = Math.floor(total / 3600), m = Math.floor(total % 3600 / 60), s = total % 60;
-    return pad(h) + ":" + pad(m) + "." + pad(s);
+    return pad(Math.floor(total / 3600)) + ":" + pad(Math.floor(total % 3600 / 60)) + "." + pad(total % 60);
   }
+  function formatLap(ms) { return fmt(Math.floor(ms / 1000)); }
 
   // Fixed-width character cells for a "hh:mm.ss" display.
   function build(el) {
@@ -777,9 +345,11 @@
   var clockCells = build($("clockDigits"));
   var timerCells = build($("timerDigits"));
 
-  // ---- Cylinder wheel (countdown length) ----
-  // pos is the (fractional) index at the centre row. Dragging moves pos by dy/rowHeight; on release the wheel
-  // coasts by its flick velocity and a critically damped spring settles it on a whole row.
+  // ---------------------------------------------------------------
+  // Cylinder wheel. pos is the (fractional) index at the centre row.
+  // Dragging moves pos by dy / row height; on release the wheel coasts with its flick velocity
+  // and a critically damped spring settles it on a whole row.
+  // ---------------------------------------------------------------
   var ALPHA = 0.36; // radians of cylinder per row
   function Wheel(root, count, onChange) {
     var self = this;
@@ -814,11 +384,11 @@
       var g = self.drag;
       if (!g || g.id !== e.pointerId) return;
       self.drag = null;
+      root.blur(); // pointer use must not leave focus here, or the keyboard shortcuts would stay disabled
       var now = performance.now();
       if (e.type === "pointerup" && Math.abs(e.clientY - g.y0) < 5 && now - g.t0 < 350) {
         var r = root.getBoundingClientRect();
-        var dRows = (e.clientY - r.top - r.height / 2) / self.rowPx;
-        self.settle(0, Math.round(self.pos + dRows));
+        self.settle(0, Math.round(self.pos + (e.clientY - r.top - r.height / 2) / self.rowPx));
         return;
       }
       var s = g.s, last = s[s.length - 1], first = last;
@@ -893,18 +463,38 @@
     this.anim = requestAnimationFrame(step);
   };
 
-  // ---- State ----
-  var mode = "down";   // "down" | "up" | "alarm"
-  var setSec = 300;    // countdown length in seconds (5 min as a first example)
-  var alarmSec = 0;    // alarm time as seconds since midnight
-  var acc = 0;         // elapsed ms accumulated while paused
+  // ---------------------------------------------------------------
+  // Time picker: hours 0-23, minutes 0-59, seconds 0-59. The same instance serves
+  // countdown and alarm, so both always look and behave identically.
+  // ---------------------------------------------------------------
+  function Picker(root, onChange) {
+    var self = this, els = root.querySelectorAll(".wheel");
+    function fire() { onChange(self.get()); }
+    this.wheels = [new Wheel(els[0], 24, fire), new Wheel(els[1], 60, fire), new Wheel(els[2], 60, fire)];
+  }
+  Picker.prototype.get = function () {
+    return this.wheels[0].value * 3600 + this.wheels[1].value * 60 + this.wheels[2].value;
+  };
+  Picker.prototype.set = function (sec) {
+    var p = [Math.floor(sec / 3600) % 24, Math.floor(sec % 3600 / 60), sec % 60];
+    for (var i = 0; i < 3; i++) this.wheels[i].set(p[i]);
+  };
+  Picker.prototype.layout = function () {
+    for (var i = 0; i < 3; i++) { this.wheels[i].measure(); this.wheels[i].render(); }
+  };
+
+  // ---------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------
+  var mode = "down";    // "down" | "up" | "alarm"
+  var setSec = 300;     // countdown length in seconds
+  var alarmSec = 0;     // alarm time as seconds since midnight
+  var acc = 0;          // elapsed ms accumulated while paused
   var startedAt = 0;
-  var alarmTarget = 0; // timestamp (ms) the alarm counts down to while running
+  var alarmTarget = 0;  // timestamp (ms) the alarm counts down to while running
   var running = false;
-  var showTimer = true;
-  var showClock = true;
-  var laps = [];
-  var lastLapMs = 0;
+  var showTimer = true, showClock = true;
+  var laps = [], lastLapMs = 0;
 
   try {
     showTimer = localStorage.getItem("clockTimer.showTimer") !== "0";
@@ -925,8 +515,8 @@
     if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
     return d.getTime();
   }
-
   function elapsedMs() { return running ? acc + (Date.now() - startedAt) : acc; }
+  function isPicking() { return !running && acc === 0 && mode !== "up"; }
 
   function tick() {
     var d = new Date(), now = d.getTime();
@@ -948,239 +538,183 @@
     $("timerDigits").classList.toggle("over", over);
   }
 
-  // ---- Countdown wheels and alarm input ----
-  var cols = document.querySelectorAll(".col");
-  var wheels = [];
-  function updateStartEnabled() {
-    var picking = !running && acc === 0 && mode !== "up";
-    $("startBtn").disabled = picking && mode === "down" && setSec === 0;
-  }
-  function commit() {
-    setSec = wheels[0].value * 3600 + wheels[1].value * 60 + wheels[2].value;
+  // ---- Picker wiring ----
+  var picker = new Picker($("picker"), function (sec) {
+    if (mode === "alarm") alarmSec = sec; else setSec = sec;
     updateStartEnabled();
+  });
+  function updateStartEnabled() {
+    $("startBtn").disabled = isPicking() && mode === "down" && setSec === 0;
   }
-  wheels.push(new Wheel(cols[0].querySelector(".wheel"), 24, commit));
-  wheels.push(new Wheel(cols[1].querySelector(".wheel"), 60, commit));
-  wheels.push(new Wheel(cols[2].querySelector(".wheel"), 60, commit));
-  function placeWheels() {
-    var parts = [Math.floor(setSec / 3600) % 24, Math.floor(setSec % 3600 / 60), setSec % 60];
-    for (var i = 0; i < 3; i++) { wheels[i].measure(); wheels[i].set(parts[i]); }
-  }
-  function placeAlarm() {
-    $("alarmInput").value = pad(Math.floor(alarmSec / 3600)) + ":" + pad(Math.floor(alarmSec % 3600 / 60)) + ":" + pad(alarmSec % 60);
-  }
-  function readAlarm() {
-    var p = $("alarmInput").value.split(":");
-    if (p.length < 2 || p[0] === "") return;
-    alarmSec = (+p[0]) * 3600 + (+p[1]) * 60 + (p[2] ? +p[2] : 0);
-  }
-  $("alarmInput").addEventListener("input", readAlarm);
-  $("alarmInput").addEventListener("change", readAlarm);
+  if (window.ResizeObserver) new ResizeObserver(function () { picker.layout(); }).observe($("picker"));
+  window.addEventListener("resize", function () { picker.layout(); });
 
+  // ---- Screen state ----
   function syncUI() {
-    var picking = !running && acc === 0 && mode !== "up";
+    var picking = isPicking();
     $("modeDown").setAttribute("aria-pressed", mode === "down");
     $("modeUp").setAttribute("aria-pressed", mode === "up");
     $("modeAlarm").setAttribute("aria-pressed", mode === "alarm");
-    // While running: only the time and a small stop button.
-    $("modes").hidden = running;
-    $("top").hidden = running;
-    $("picker").hidden = !(picking && mode === "down");
-    $("alarm").hidden = !(picking && mode === "alarm");
+    document.body.classList.toggle("running", running);
+    $("timerSec").classList.toggle("running", running);
+    $("picker").hidden = !picking;
     $("timerDigits").hidden = picking;
     $("resetBtn").hidden = running || acc === 0;
     $("lapBtn").hidden = !(mode === "up" && running);
-    $("lapExport").hidden = laps.length === 0;
-    $("controls").classList.toggle("solo", running);
-    $("controls").classList.toggle("one", !running && acc === 0);
+    var visible = 1 + ($("resetBtn").hidden ? 0 : 1) + ($("lapBtn").hidden ? 0 : 1);
+    $("controls").classList.toggle("running", running);
+    $("controls").classList.toggle("single", visible === 1);
     var btn = $("startBtn");
     btn.classList.toggle("running", running);
     btn.textContent = running ? "停止" : (acc > 0 ? "再開" : (mode === "alarm" ? "セット" : "開始"));
     updateStartEnabled();
-    if (showTimer && picking && mode === "down") placeWheels();
-    if (showTimer && picking && mode === "alarm") placeAlarm();
+    if (picking) { picker.set(mode === "alarm" ? alarmSec : setSec); picker.layout(); }
   }
 
-  function formatLap(ms) {
-    var sec = Math.floor(ms / 1000);
-    return pad(Math.floor(sec / 3600)) + ":" + pad(Math.floor(sec % 3600 / 60)) + "." + pad(sec % 60);
-  }
-function renderLaps() {
-  var list = $("lapList");
-  var area = $("lapArea");
-  var exportButton = $("lapExport");
-
-  list.textContent = "";
-
-  if (!laps.length) {
-    area.hidden = true;
-    exportButton.hidden = true;
-    return;
-  }
-
-  area.hidden = false;
-
-  var head = document.createElement("li");
-  head.className = "lap-head";
-
-  ["ラップ", "区間", "合計"].forEach(function (t) {
-    var e = document.createElement("span");
-    e.textContent = t;
-    head.appendChild(e);
-  });
-
-  list.appendChild(head);
-
-  laps.forEach(function (lap, i) {
-    var row = document.createElement("li");
-
-    [
-      "Lap " + (i + 1),
-      formatLap(lap.total - lap.previous),
-      formatLap(lap.total)
-    ].forEach(function (t) {
-      var e = document.createElement("span");
-      e.textContent = t;
-      row.appendChild(e);
-    });
-
-    list.appendChild(row);
-  });
-
-  exportButton.hidden = false;
-}  function reset() { running = false; acc = 0; laps = []; lastLapMs = 0; renderLaps(); syncUI(); tick(); }
-  function setMode(m) { mode = m; reset(); }
-
-  $("startBtn").addEventListener("click", function () {
+  // ---- Actions ----
+  function toggleStart() {
+    if ($("startBtn").disabled) return;
     if (running) {
       if (mode !== "alarm") acc += Date.now() - startedAt;
       running = false;
     } else if (mode === "alarm") {
-      readAlarm();
       alarmTarget = nextAlarmMs(); running = true;
     } else {
       startedAt = Date.now(); running = true;
     }
     syncUI(); tick();
-  });
-  $("resetBtn").addEventListener("click", reset);
-  $("lapBtn").addEventListener("click", function () {
+  }
+  function recordLap() {
     if (mode !== "up" || !running) return;
     var total = elapsedMs();
     laps.push({ previous: lastLapMs, total: total });
     lastLapMs = total;
     renderLaps();
-  });
-  $("lapExport").addEventListener("click", function () {
+  }
+  function reset() { running = false; acc = 0; laps = []; lastLapMs = 0; renderLaps(); syncUI(); tick(); }
+  function setMode(m) { mode = m; reset(); }
+
+  function renderLaps() {
+    var list = $("lapList");
+    list.textContent = "";
+    $("lapArea").hidden = !laps.length;
+    $("lapExport").hidden = !laps.length;
     if (!laps.length) return;
-    function csvCell(value) { return '"' + String(value).replace(/"/g, '""') + '"'; }
+
+    function row(cls, cells) {
+      var li = document.createElement("li");
+      if (cls) li.className = cls;
+      cells.forEach(function (t) {
+        var s = document.createElement("span");
+        s.textContent = t;
+        li.appendChild(s);
+      });
+      list.appendChild(li);
+    }
+    row("lap-head", ["ラップ", "区間", "合計"]);
+    laps.forEach(function (lap, i) {
+      row("", ["Lap " + (i + 1), formatLap(lap.total - lap.previous), formatLap(lap.total)]);
+    });
+  }
+  function exportCsv() {
+    if (!laps.length) return;
+    function cell(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }
     var rows = [["Lap", "区間時間", "累計時間", "区間ミリ秒", "累計ミリ秒"]];
     laps.forEach(function (lap, i) {
       rows.push(["Lap " + (i + 1), formatLap(lap.total - lap.previous), formatLap(lap.total), Math.round(lap.total - lap.previous), Math.round(lap.total)]);
     });
-    var csv = "\uFEFF" + rows.map(function (row) { return row.map(csvCell).join(","); }).join("\r\n");
-    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    var d = new Date();
+    var csv = "\uFEFF" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n");
+    var url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    var a = document.createElement("a"), d = new Date();
     a.href = url;
     a.download = "lap-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-  });
-  $("modeDown").addEventListener("click", function () { setMode("down"); });
-  $("modeUp").addEventListener("click", function () { setMode("up"); });
-  $("modeAlarm").addEventListener("click", function () { setMode("alarm"); });
-  window.addEventListener("resize", function () {
-    if (showTimer && !$("picker").hidden) placeWheels();
-  });
-
-  // ---- Clock and timer visibility ----
-  function saveVisibility() {
-    try {
-      localStorage.setItem("clockTimer.showClock", showClock ? "1" : "0");
-      localStorage.setItem("clockTimer.showTimer", showTimer ? "1" : "0");
-    } catch (e) {}
   }
 
+  // ---- Clock and timer visibility ----
   function applyVisibility() {
     $("clockSec").hidden = !showClock;
     $("timerSec").hidden = !showTimer;
-    document.body.classList.toggle("clockOnly", showClock && !showTimer);
-    document.body.classList.toggle("timerOnly", !showClock && showTimer);
+    document.body.classList.toggle("single", showClock !== showTimer);
     $("clockTglBtn").setAttribute("aria-checked", showClock ? "true" : "false");
     $("tglBtn").setAttribute("aria-checked", showTimer ? "true" : "false");
     syncUI();
     tick();
   }
-
   function setVisibility(clock, timer) {
-    // 両方を非表示にはしない。
-    if (!clock && !timer) clock = true;
-    showClock = clock;
-    showTimer = timer;
-    saveVisibility();
+    if (!clock && !timer) clock = true;   // never hide both
+    showClock = clock; showTimer = timer;
+    try {
+      localStorage.setItem("clockTimer.showClock", showClock ? "1" : "0");
+      localStorage.setItem("clockTimer.showTimer", showTimer ? "1" : "0");
+    } catch (e) {}
     applyVisibility();
   }
-
+  // clock only -> timer only -> clock + timer -> clock only
   function cycleVisibility() {
-    if (showClock && !showTimer) {
-      // 時計のみ → タイマーのみ
-      setVisibility(false, true);
-    } else if (!showClock && showTimer) {
-      // タイマーのみ → 時計とタイマー
-      setVisibility(true, true);
-    } else {
-      // 時計とタイマー → 時計のみ
-      setVisibility(true, false);
-    }
+    if (showClock && !showTimer) setVisibility(false, true);
+    else if (!showClock && showTimer) setVisibility(true, true);
+    else setVisibility(true, false);
   }
 
-  $("tglBtn").addEventListener("click", function () {
-    setVisibility(showClock, !showTimer);
-  });
+  // ---- Blackout ----
+  function isBlack() { return document.documentElement.classList.contains("blackout"); }
+  function enterBlackout() { if (!$("layer").hidden) closeLayer(); document.documentElement.classList.add("blackout"); }
+  function leaveBlackout() { document.documentElement.classList.remove("blackout"); }
 
-  $("clockTglBtn").addEventListener("click", function () {
-    setVisibility(!showClock, showTimer);
-  });
-
-  // 画面の空白部分をタップしたときだけ切り替える。
-  // タイマー動作中も有効。操作部のタップは除外する。
-  document.addEventListener("click", function (e) {
-    if (document.body.classList.contains("blackout")) return;
-    var target = e.target;
-    if (target && target.closest && target.closest(
-      "button, input, select, textarea, .wheel, #layer"
-    )) return;
-    cycleVisibility();
-  });
-
-  // ---- Clock-preserving blackout ----
-  function enterBlackout() {
-    if (!$("layer").hidden) closeLayer();
-    document.body.classList.add("blackout");
-  }
-  function leaveBlackout() {
-    document.body.classList.remove("blackout");
-  }
-  $("blackoutBtn").addEventListener("click", function (e) {
-    e.stopPropagation();
-    enterBlackout();
-  });
-  document.addEventListener("click", function () {
-    if (document.body.classList.contains("blackout")) leaveBlackout();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && document.body.classList.contains("blackout")) leaveBlackout();
-  });
-
-  // ---- Version history overlay ----
+  // ---- Version dialog ----
   function openLayer() { $("layer").hidden = false; $("layerClose").focus(); }
   function closeLayer() { $("layer").hidden = true; $("verBtn").focus(); }
+
+  // ---- Buttons ----
+  $("startBtn").addEventListener("click", toggleStart);
+  $("resetBtn").addEventListener("click", reset);
+  $("lapBtn").addEventListener("click", recordLap);
+  $("lapExport").addEventListener("click", exportCsv);
+  $("modeDown").addEventListener("click", function () { setMode("down"); });
+  $("modeUp").addEventListener("click", function () { setMode("up"); });
+  $("modeAlarm").addEventListener("click", function () { setMode("alarm"); });
+  $("tglBtn").addEventListener("click", function () { setVisibility(showClock, !showTimer); });
+  $("clockTglBtn").addEventListener("click", function () { setVisibility(!showClock, showTimer); });
+  $("blackoutBtn").addEventListener("click", function (e) { e.stopPropagation(); e.currentTarget.blur(); enterBlackout(); });
   $("verBtn").addEventListener("click", openLayer);
   $("layerClose").addEventListener("click", closeLayer);
   $("layer").addEventListener("click", function (e) { if (e.target === $("layer")) closeLayer(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("layer").hidden) closeLayer(); });
+
+  // ---- Tap on empty space: leave blackout, otherwise cycle the display ----
+  var CONTROLS = "button,input,select,textarea,a[href],.wheel,#layer";
+  document.addEventListener("click", function (e) {
+    if (isBlack()) { leaveBlackout(); return; }
+    var t = e.target, c = t && t.closest ? t.closest(CONTROLS) : null;
+    if (c) {
+      // A pointer click must not leave focus on a button, or Space would press it instead of switching the display.
+      if (e.detail > 0 && c.tagName === "BUTTON") c.blur();
+      return;
+    }
+    cycleVisibility();
+  });
+
+  // ---- Keyboard shortcuts: S start/stop, L lap, Space switch display ----
+  var FIELD = "input,textarea,select,button,a[href],summary,[contenteditable],[role='switch'],[role='spinbutton']";
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (!$("layer").hidden) closeLayer(); else if (isBlack()) leaveBlackout();
+      return;
+    }
+    if (e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;   // no auto-repeat, no browser shortcuts
+    if (!$("layer").hidden) return;
+    var t = e.target;
+    if (t && t.closest && t.closest(FIELD)) return;                                // someone is operating a control
+
+    var key = e.code === "Space" || e.key === " " ? "space" : String(e.key || "").toLowerCase();
+    if (key !== "s" && key !== "l" && key !== "space") {                           // IME on: fall back to the physical key
+      key = e.code === "KeyS" ? "s" : e.code === "KeyL" ? "l" : "";
+    }
+    if (key === "space") { e.preventDefault(); if (!isBlack()) cycleVisibility(); }   // also stops page scrolling
+    else if (key === "s") { e.preventDefault(); toggleStart(); }
+    else if (key === "l") { e.preventDefault(); recordLap(); }
+  });
 
   // ---- Keep the screen awake ----
   // Wake Lock API first; if it is unavailable or refused, play a silent 16px looping video instead.
@@ -1219,8 +753,8 @@ function renderLaps() {
   acquire();
   wakeLabel();
 
+  renderLaps();
   applyVisibility();
-  syncUI(); tick();
   setInterval(tick, 50);
 })();
 </script>
@@ -1232,4 +766,5 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-</body></html>
+</body>
+</html>
