@@ -102,6 +102,7 @@
 }
 
 /* ラップ一覧はタイマー領域の外に配置 */
+/* ラップ一覧はタイマーの下に置き、一覧の高さでタイマーを伸ばさない */
 #lapArea {
   flex: 0 0 auto;
   width: 100%;
@@ -328,7 +329,7 @@
     #startBtn, #resetBtn { min-width: 64px; min-height: 64px; }
     .controls.solo { gap: 12px; }
     .controls.solo #startBtn { min-width: 76px; }
-    .timer {
+.timer {
   min-height: 370px;
   grid-template-rows: 42px minmax(190px, 1fr) 76px;
 }
@@ -351,7 +352,7 @@
 <div id="top">
   <button id="clockTglBtn" type="button" role="switch" aria-checked="true"><span>時計</span><span class="sw" aria-hidden="true"></span></button>
   <button id="tglBtn" type="button" role="switch" aria-checked="true"><span>タイマー</span><span class="sw" aria-hidden="true"></span></button>
-<button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.1.0</button></div>
+<button id="verBtn" type="button" aria-haspopup="dialog">Ver. 2.1.1</button></div>
 
 <section class="clock" id="clockSec" aria-label="現在時刻">
   <div class="digits" id="clockDigits"></div>
@@ -389,7 +390,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
-      <li><b>Ver. 2.1.0</b>画面タップによる時計・タイマーの表示切替を追加．スイッチ表示を修正．ラップ一覧をタイマー領域から独立させた．</li>
+      <li><b>Ver. 2.1.1</b>動作中も画面タップで時計・タイマーを3段階切替できるよう修正．ラップ一覧をタイマーの下に分離し，ページ全体のスクロールに対応．</li>
       <li><b>Ver. 2.0.1</b>時計表示切替スイッチの欠落による起動エラーを修正．暗転中も時計表示を維持するよう変更．</li>
       <li><b>Ver. 2.0.0</b>モード切替時の表示領域を固定．ラップに区間・累計時間を表示しCSV書き出しに対応．ラップ一覧はページ全体でスクロール可能．時計とタイマーを個別に表示切替可能．</li>
       <li><b>Ver. 1.9.0</b>スマートフォン向けの画面配置を最適化．カウントアップにラップ計測を追加．</li>
@@ -593,7 +594,7 @@
 
   function tick() {
     var d = new Date(), now = d.getTime();
-    if (showClock) show(clockCells, pad(d.getHours()) + ":" + pad(d.getMinutes()) + "." + pad(d.getSeconds()));
+    show(clockCells, pad(d.getHours()) + ":" + pad(d.getMinutes()) + "." + pad(d.getSeconds()));
     if (!showTimer) return;
 
     var shown = 0, over = false;
@@ -759,31 +760,62 @@ function renderLaps() {
   });
 
   // ---- Clock and timer visibility ----
+  function saveVisibility() {
+    try {
+      localStorage.setItem("clockTimer.showClock", showClock ? "1" : "0");
+      localStorage.setItem("clockTimer.showTimer", showTimer ? "1" : "0");
+    } catch (e) {}
+  }
+
   function applyVisibility() {
     $("clockSec").hidden = !showClock;
     $("timerSec").hidden = !showTimer;
     document.body.classList.toggle("clockOnly", showClock && !showTimer);
     $("clockTglBtn").setAttribute("aria-checked", showClock ? "true" : "false");
     $("tglBtn").setAttribute("aria-checked", showTimer ? "true" : "false");
-    if (showTimer) { syncUI(); tick(); }
+    syncUI();
+    tick();
   }
+
+  function setVisibility(clock, timer) {
+    // 両方を非表示にはしない。
+    if (!clock && !timer) clock = true;
+    showClock = clock;
+    showTimer = timer;
+    saveVisibility();
+    applyVisibility();
+  }
+
+  function cycleVisibility() {
+    if (showClock && !showTimer) {
+      // 時計のみ → タイマーのみ
+      setVisibility(false, true);
+    } else if (!showClock && showTimer) {
+      // タイマーのみ → 時計とタイマー
+      setVisibility(true, true);
+    } else {
+      // 時計とタイマー → 時計のみ
+      setVisibility(true, false);
+    }
+  }
+
   $("tglBtn").addEventListener("click", function () {
-    showTimer = !showTimer;
-    if (!showTimer && !showClock) showClock = true;
-    try {
-      localStorage.setItem("clockTimer.showTimer", showTimer ? "1" : "0");
-      localStorage.setItem("clockTimer.showClock", showClock ? "1" : "0");
-    } catch (e) {}
-    applyVisibility();
+    setVisibility(showClock, !showTimer);
   });
+
   $("clockTglBtn").addEventListener("click", function () {
-    showClock = !showClock;
-    if (!showClock && !showTimer) showTimer = true;
-    try {
-      localStorage.setItem("clockTimer.showClock", showClock ? "1" : "0");
-      localStorage.setItem("clockTimer.showTimer", showTimer ? "1" : "0");
-    } catch (e) {}
-    applyVisibility();
+    setVisibility(!showClock, showTimer);
+  });
+
+  // 画面の空白部分をタップしたときだけ切り替える。
+  // タイマー動作中も有効。操作部のタップは除外する。
+  document.addEventListener("click", function (e) {
+    if (document.body.classList.contains("blackout")) return;
+    var target = e.target;
+    if (target && target.closest && target.closest(
+      "button, input, select, textarea, .wheel, #layer"
+    )) return;
+    cycleVisibility();
   });
 
   // ---- Clock-preserving blackout ----
