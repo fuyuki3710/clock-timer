@@ -1,12 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-  <meta name="theme-color" content="#ffffff">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="時計とタイマー">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="./icons/icon-180.png">
-
-</head><body>
+<!doctype html><html><head><meta charset=utf8><meta name="theme-color" content="#000000"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icons/icon-180.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>時計とタイマー</title>
 <meta name="claude:search" content="上段に現在時刻、下段にタイマーを大きく表示するシンプルな1画面アプリ。どちらも hh:mm.ss 形式。Appleの時計アプリのタイマーに倣った配色と円形ボタン。モードはカウントダウン、カウントアップ、アラームの3つで、アラーム時刻はiPadOS標準の時刻入力で選ぶ。0になったらそのまま超過時間をカウントアップする。タイマー部分は表示と非表示を切り替えられ、非表示なら時計だけを大きく表示する。使用中は画面が自動ロックされないようにする。音は鳴らさない。">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -95,6 +87,11 @@
   body.clockOnly .clock .digits { font-size: min(19vw, 40vh); }
   .digits .dg { display: inline-block; width: 0.6em; text-align: center; }
   .digits .sep { display: inline-block; width: 0.3em; text-align: center; }
+  /* Seconds are deliberately subordinate to hours and minutes. */
+  .digits .dg:nth-child(7), .digits .dg:nth-child(8) {
+    font-size: 0.62em;
+    width: 0.6em;
+  }
   .timer .digits.over { color: var(--orange); }
 
   button {
@@ -188,6 +185,13 @@
   #startBtn { background: var(--green-bg); color: var(--green); }
   #startBtn.running { background: var(--orange-bg); color: var(--orange); }
   .controls.solo #startBtn { width: auto; height: 34px; border-radius: 999px; padding: 0 20px; font-size: 0.85rem; }
+  #lapBtn { min-height: 44px; min-width: 72px; padding: 0 16px; border-radius: 999px; color: var(--fg); background: var(--fill-btn); }
+  #lapBtn[hidden] { display: none !important; }
+  #lapList { width: min(560px, 100%); max-height: min(22vh, 180px); overflow-y: auto; margin: 0 auto; padding: 0 8px; list-style: none; font-variant-numeric: tabular-nums; }
+  #lapList:empty { display: none; }
+  #lapList li { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 5px 4px; border-bottom: 1px solid var(--fill-btn); font-size: 0.85rem; color: var(--muted); }
+  #lapList li span:nth-child(2), #lapList li span:nth-child(3) { text-align: right; color: var(--fg); }
+  #lapList .lap-head { font-size: 0.72rem; }
 
   /* Top-right: timer on/off switch and version label. */
   #top {
@@ -206,6 +210,19 @@
   #tglBtn[aria-checked="true"] .sw { background: var(--switch-on); }
   #tglBtn[aria-checked="true"] .sw::after { transform: translateX(18px); }
   @media (prefers-reduced-motion: reduce) { .sw, .sw::after { transition: none; } }
+
+  /* Full-screen blackout: literal black, with no visible UI. */
+  #blackoutBtn {
+    position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 14px);
+    left: max(24px, env(safe-area-inset-left, 0px));
+    min-height: 32px; padding: 0 10px; background: none;
+    color: var(--muted); font-size: 0.85rem;
+  }
+  #blackoutScreen {
+    position: fixed; inset: 0; z-index: 1000;
+    background: #000000; touch-action: manipulation;
+  }
+  #blackoutScreen[hidden] { display: none !important; }
 
   /* Overlay layer for the version history (does not push the layout). */
   #layer {
@@ -231,13 +248,46 @@
   #layer .note { margin: 0 0 20px; font-size: 0.85rem; color: var(--muted); }
   #layer .close { min-height: 44px; width: 100%; font-size: 1rem; background: var(--bg); }
 
+  /* Compact portrait-phone layout. Keep controls within thumb reach and prevent horizontal overflow. */
+  @media (max-width: 600px) and (orientation: portrait) {
+    body { padding-top: max(54px, calc(env(safe-area-inset-top, 0px) + 48px)); padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+    section { gap: clamp(10px, 2.2vh, 18px); padding-block: 1vh; }
+    .clock .digits { font-size: min(17vw, 15vh); }
+    .timer .digits { font-size: min(17vw, 15vh); }
+    body.clockOnly .clock .digits { font-size: min(18vw, 23vh); }
+    #top { top: calc(env(safe-area-inset-top, 0px) + 8px); right: max(8px, env(safe-area-inset-right, 0px)); gap: 2px; }
+    #top button { min-height: 36px; padding-inline: 6px; font-size: 0.76rem; }
+    #blackoutBtn { top: calc(env(safe-area-inset-top, 0px) + 8px); left: max(8px, env(safe-area-inset-left, 0px)); min-height: 36px; padding-inline: 8px; font-size: 0.76rem; }
+    .modes { width: 100%; gap: 0; }
+    .modes button { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 0 2px; font-size: clamp(0.72rem, 3.2vw, 0.9rem); white-space: nowrap; }
+    .picker { width: 100%; max-width: 390px; }
+    :root { --row: clamp(38px, 6vh, 48px); --btn: 66px; }
+    .col::after { left: calc(50% + clamp(17px, 5vw, 25px)); font-size: 0.78rem; }
+    .wheel .item { font-size: clamp(1.35rem, 6vw, 1.7rem); }
+    .alarm input { width: 100%; max-width: 320px; min-height: 60px; padding-inline: 12px; font-size: clamp(1.8rem, 8vw, 2.5rem); }
+    .controls { width: 100%; padding-inline: 4px; }
+    #startBtn, #resetBtn { min-width: 64px; min-height: 64px; }
+    .controls.solo { gap: 12px; }
+    .controls.solo #startBtn { min-width: 76px; }
+    #lapList { max-height: 18vh; padding-inline: 4px; }
+    #lapList li { font-size: 0.8rem; }
+    #layer { padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px)); }
+    #layer .sheet { max-height: 88%; padding: 18px; }
+  }
+  @media (max-width: 380px) and (orientation: portrait) {
+    .clock .digits, .timer .digits { font-size: min(16vw, 13vh); }
+    .modes button { font-size: 0.7rem; }
+  }
+
   /* Silent 16px looping video, used to keep the screen awake where the Wake Lock API is unavailable. */
   #keepAwake { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 </style>
 
+<button id="blackoutBtn" type="button" aria-label="画面を暗転">暗転</button>
+
 <div id="top">
   <button id="tglBtn" type="button" role="switch" aria-checked="true"><span>タイマー</span><span class="sw" aria-hidden="true"></span></button>
-  <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 1.7.0</button>
+  <button id="verBtn" type="button" aria-haspopup="dialog">Ver. 1.9.0</button>
 </div>
 
 <section class="clock" aria-label="現在時刻">
@@ -261,9 +311,13 @@
   <div class="digits" id="timerDigits" hidden></div>
   <div class="controls one" id="controls">
     <button id="resetBtn" type="button" hidden>リセット</button>
+    <button id="lapBtn" type="button" hidden>ラップ</button>
     <button id="startBtn" type="button">開始</button>
   </div>
+  <ol id="lapList" aria-label="ラップ記録"></ol>
 </section>
+
+<div id="blackoutScreen" hidden aria-label="暗転中。画面をタップすると戻ります"></div>
 
 <video id="keepAwake" muted loop playsinline tabindex="-1" aria-hidden="true"></video>
 
@@ -271,6 +325,8 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="layerTitle">
     <h2 id="layerTitle">更新履歴</h2>
     <ol>
+      <li><b>Ver. 1.9.0</b>スマートフォン向けの画面配置を最適化．カウントアップにラップ計測を追加．</li>
+      <li><b>Ver. 1.8.0</b>秒数表示を小さくした．「暗転」ボタンで画面全体を完全な黒にでき，画面をタップすると元に戻る．</li>
       <li><b>Ver. 1.7.0</b>使用中は画面が自動ロックされないようにした（Wake Lockが使えない場合は動画で代替）．アラーム時刻はiPadOS標準の時刻入力に変更．タイマー部分の表示と非表示を切り替えられるようにした．</li>
       <li><b>Ver. 1.6.0</b>回転式の時間設定を作り直し，円筒状の表示，慣性，ぴたりと止まるスナップに対応．ボタンと色をAppleのタイマーに合わせた．</li>
       <li><b>Ver. 1.5.0</b>カウントダウンとアラームが0になったら，そのまま超過時間をカウントアップ．回転式の時間設定と円形のボタンに変更．コロンを文字に戻した．</li>
@@ -442,6 +498,8 @@
   var alarmTarget = 0; // timestamp (ms) the alarm counts down to while running
   var running = false;
   var showTimer = true;
+  var laps = [];
+  var lastLapMs = 0;
 
   try { showTimer = localStorage.getItem("clockTimer.showTimer") !== "0"; } catch (e) {}
 
@@ -522,6 +580,7 @@
     $("alarm").hidden = !(picking && mode === "alarm");
     $("timerDigits").hidden = picking;
     $("resetBtn").hidden = running || acc === 0;
+    $("lapBtn").hidden = !(mode === "up" && running);
     $("controls").classList.toggle("solo", running);
     $("controls").classList.toggle("one", !running && acc === 0);
     var btn = $("startBtn");
@@ -532,7 +591,26 @@
     if (showTimer && picking && mode === "alarm") placeAlarm();
   }
 
-  function reset() { running = false; acc = 0; syncUI(); tick(); }
+  function formatLap(ms) {
+    var sec = Math.floor(ms / 1000);
+    return pad(Math.floor(sec / 3600)) + ":" + pad(Math.floor(sec % 3600 / 60)) + "." + pad(sec % 60);
+  }
+  function renderLaps() {
+    var list = $("lapList");
+    list.textContent = "";
+    if (!laps.length) return;
+    var head = document.createElement("li");
+    head.className = "lap-head";
+    ["ラップ", "区間", "合計"].forEach(function (t) { var e=document.createElement("span"); e.textContent=t; head.appendChild(e); });
+    list.appendChild(head);
+    laps.forEach(function (lap, i) {
+      var row = document.createElement("li");
+      ["Lap " + (i + 1), formatLap(lap.total - lap.previous), formatLap(lap.total)].forEach(function (t) { var e=document.createElement("span"); e.textContent=t; row.appendChild(e); });
+      list.appendChild(row);
+    });
+    list.scrollTop = list.scrollHeight;
+  }
+  function reset() { running = false; acc = 0; laps = []; lastLapMs = 0; renderLaps(); syncUI(); tick(); }
   function setMode(m) { mode = m; reset(); }
 
   $("startBtn").addEventListener("click", function () {
@@ -548,6 +626,13 @@
     syncUI(); tick();
   });
   $("resetBtn").addEventListener("click", reset);
+  $("lapBtn").addEventListener("click", function () {
+    if (mode !== "up" || !running) return;
+    var total = elapsedMs();
+    laps.push({ previous: lastLapMs, total: total });
+    lastLapMs = total;
+    renderLaps();
+  });
   $("modeDown").addEventListener("click", function () { setMode("down"); });
   $("modeUp").addEventListener("click", function () { setMode("up"); });
   $("modeAlarm").addEventListener("click", function () { setMode("alarm"); });
@@ -566,6 +651,19 @@
     showTimer = !showTimer;
     try { localStorage.setItem("clockTimer.showTimer", showTimer ? "1" : "0"); } catch (e) {}
     applyTimerVisibility();
+  });
+
+  // ---- True-black blackout ----
+  var blackoutScreen = $("blackoutScreen");
+  function enterBlackout() {
+    if (!$("layer").hidden) closeLayer();
+    blackoutScreen.hidden = false;
+  }
+  function leaveBlackout() { blackoutScreen.hidden = true; }
+  $("blackoutBtn").addEventListener("click", enterBlackout);
+  blackoutScreen.addEventListener("click", leaveBlackout);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !blackoutScreen.hidden) leaveBlackout();
   });
 
   // ---- Version history overlay ----
@@ -619,15 +717,11 @@
 })();
 </script>
 
-
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js").catch(function (error) {
-      console.error("Service Worker registration failed:", error);
-    });
+    navigator.serviceWorker.register("./sw.js").catch(function (error) { console.warn("Service Worker registration failed", error); });
   });
 }
 </script>
-
 </body></html>
